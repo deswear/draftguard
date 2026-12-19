@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>DraftGuard — Local-First AI Reply Drafts for WhatsApp Web</title>
+<style>
+:root {
+  --bg: #060b12;
+  --surface: #0d1622;
+  --surface-2: #122031;
+  --border: rgba(148, 163, 184, 0.2);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --sky: #38bdf8;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: radial-gradient(circle at 18% 0%, #0b2420 0%, var(--bg) 44%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+a { color: inherit; }
+.wrap { max-width: 1020px; margin: 0 auto; padding: 24px 20px 64px; }
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0 34px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; letter-spacing: -0.01em; }
+.brand-dot {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: linear-gradient(135deg, #10b981, #047857);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 900; color: #052e16;
+}
+.nav-right { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; color: var(--muted); }
+.nav-right a { text-decoration: none; }
+.nav-right a:hover { color: var(--text); }
+.lang-toggle {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+.hero { text-align: center; padding: 18px 0 42px; }
+.hero-meta { margin-top: 16px; color: var(--muted); font-size: 0.88rem; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.1; letter-spacing: -0.03em; max-width: 19ch; margin: 0 auto 16px; }
+.hero p { color: var(--muted); font-size: 1.08rem; max-width: 58ch; margin: 0 auto 28px; }
+.cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; font-weight: 700; font-size: 0.95rem;
+  padding: 12px 22px; border-radius: 12px; border: none; cursor: pointer;
+}
+.btn.primary { background: var(--emerald); color: #052e16; }
+.btn.sec { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.trust-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;
+  margin: 24px 0 48px;
+}
+.trust-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+}
+.trust-card strong { display: block; font-size: 0.95rem; margin-bottom: 4px; color: #ecfdf5; }
+.trust-card span { font-size: 0.86rem; color: var(--muted); }
+h2.sec-title { font-size: 1.65rem; letter-spacing: -0.02em; margin-bottom: 8px; text-align: center; }
+p.sec-sub { color: var(--muted); text-align: center; max-width: 58ch; margin: 0 auto 24px; font-size: 0.96rem; }
+
+/* Interactive Live Simulator */
+.sim {
+  background: var(--surface); border: 1px solid rgba(16, 185, 129, 0.34);
+  border-radius: 20px; padding: 20px; margin-bottom: 56px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.sim-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px; }
+@media (max-width: 780px) { .sim-grid { grid-template-columns: 1fr; } }
+.sim-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip {
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  border-radius: 999px; padding: 7px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer;
+}
+.chip.active { background: var(--emerald-soft); border-color: var(--emerald); color: #a7f3d0; }
+.wa-mock {
+  background: #0b141a; border: 1px solid #222e35; border-radius: 14px; overflow: hidden;
+  display: flex; flex-direction: column; min-height: 270px;
+}
+.wa-hdr {
+  background: #202c33; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.9rem; font-weight: 700;
+}
+.wa-msgs { padding: 14px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+.bubble {
+  max-width: 85%; padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; line-height: 1.42;
+}
+.bubble.them { background: #202c33; align-self: flex-start; border-top-left-radius: 2px; }
+.bubble.me { background: #005c4b; align-self: flex-end; border-top-right-radius: 2px; }
+.wa-composer {
+  background: #202c33; padding: 9px 12px; font-size: 0.82rem; color: #cbd5e1;
+  border-top: 1px solid #2a3942; min-height: 40px;
+}
+.dg-panel {
+  background: #0b121c; border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 14px;
+  padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.dg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.badge {
+  font-size: 0.75rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.badge.safe { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+.badge.danger { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+.badge.warn { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+.dg-tones { display: flex; flex-wrap: wrap; gap: 6px; }
+.dg-out {
+  background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px; font-size: 0.88rem; min-height: 76px; color: #f1f5f9;
+}
+.dg-reason { font-size: 0.8rem; color: var(--muted); }
+
+/* Pricing */
+.pricing {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px;
+  margin-bottom: 56px;
+}
+.plan {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 26px 24px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.plan.pro { border-color: rgba(16, 185, 129, 0.65); background: linear-gradient(160deg, #0c211e 0%, var(--surface) 60%); }
+.price { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; }
+.price small { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.plan ul { list-style: none; display: flex; flex-direction: column; gap: 8px; color: #e2e8f0; font-size: 0.9rem; flex: 1; }
+.plan li::before { content: "✓ "; color: var(--emerald); font-weight: 800; }
+
+.steps {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;
+  margin-bottom: 48px;
+}
+.step {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+}
+.step-num {
+  display: inline-flex; width: 26px; height: 26px; border-radius: 8px;
+  background: var(--emerald-soft); color: #6ee7b7; font-weight: 800; font-size: 0.85rem;
+  align-items: center; justify-content: center; margin-bottom: 10px;
+}
+footer {
+  border-top: 1px solid var(--border); padding-top: 22px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+  color: var(--muted); font-size: 0.84rem;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand"><span class="brand-dot">✓</span> DraftGuard</div>
+    <div class="nav-right">
+      <a href="#demo" id="navDemo">Live Demo</a>
+      <a href="#pricing" id="navPricing">Pricing</a>
+      <a href="privacy.html" id="navPrivacy">Privacy</a>
+      <button type="button" class="lang-toggle" id="btnLang">EN | TR</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1 id="lblHeroTitle">AI reply drafts for WhatsApp Web — without risking your account or privacy.</h1>
+    <p id="lblHeroSub">DraftGuard reads only the chat you click on, drafts a reply in your chosen tone, blocks sensitive IBAN/OTP/card triggers before you reply, and never auto-sends a single message.</p>
+    <div class="cta-row">
+      <a href="#demo" class="btn primary" id="ctaDemo">Try Interactive Demo</a>
+      <a href="#pricing" class="btn sec" id="ctaBuy">Get Pro Lifetime — $19</a>
+    </div>
+    <p class="hero-meta" id="lblEyebrow">Chrome · Edge · Firefox · Zero cloud servers</p>
+  </section>
+
+  <section class="trust-strip">
+    <div class="trust-card">
+      <strong id="t1t">Zero Auto-Send</strong>
+      <span id="t1d">You always review and press Send yourself. Lower account risk by design.</span>
+    </div>
+    <div class="trust-card">
+      <strong id="t2t">IBAN / OTP / Card Guard</strong>
+      <span id="t2d">Stops financial, verification-code, and urgent chats for manual review.</span>
+    </div>
+    <div class="trust-card">
+      <strong id="t3t">Local-First &amp; Offline Ready</strong>
+      <span id="t3d">Runs with local Ollama for free — or bring your own Gemini / OpenAI key.</span>
+    </div>
+    <div class="trust-card">
+      <strong id="t4t">Zero Telemetry</strong>
+      <span id="t4d">No developer servers, no tracking pixels, no analytics, no chat storage in the cloud.</span>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2 class="sec-title" id="simTitle">Try DraftGuard Live</h2>
+    <p class="sec-sub" id="simSub">Click a realistic message scenario below to see how the safety gate and reply drafter behave in real time.</p>
+
+    <div class="sim">
+      <div class="sim-controls" id="scenarioRow">
+        <button type="button" class="chip active" data-sc="casual" id="scCasual">Casual Friend</button>
+        <button type="button" class="chip" data-sc="client" id="scClient">Client Quote Request</button>
+        <button type="button" class="chip" data-sc="trap" id="scTrap">Urgent IBAN + OTP Trap</button>
+      </div>
+      <div class="sim-grid">
+        <div class="wa-mock">
+          <div class="wa-hdr">
+            <span id="mockContact">Alex</span>
+            <span style="font-size:0.78rem;color:#cbd5e1;">WhatsApp Web</span>
+          </div>
+          <div class="wa-msgs" id="mockMsgs"></div>
+          <div class="wa-composer" id="mockComposer">Type a message…</div>
+        </div>
+        <div class="dg-panel">
+          <div class="dg-top">
+            <strong style="font-size:0.9rem;">DraftGuard · DRAFT ONLY</strong>
+            <span class="badge safe" id="simBadge">SAFE</span>
+          </div>
+          <div class="dg-tones" id="toneRow">
+            <button type="button" class="chip active" data-tone="natural">Natural</button>
+            <button type="button" class="chip" data-tone="short">Short</button>
+            <button type="button" class="chip" data-tone="polite">Polite</button>
+            <button type="button" class="chip" data-tone="executive">Executive</button>
+          </div>
+          <div class="dg-out" id="simOut">Click "Run DraftGuard" to test this chat.</div>
+          <div class="dg-reason" id="simReason">No message is ever sent automatically.</div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn primary" id="btnRunSim" style="flex:1;padding:9px 12px;font-size:0.86rem;">Run DraftGuard</button>
+            <button type="button" class="btn sec" id="btnInsertSim" style="flex:1;padding:9px 12px;font-size:0.86rem;" disabled>Insert into Box</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2 class="sec-title" id="priceTitle">Simple, Honest Pricing</h2>
+    <p class="sec-sub" id="priceSub">Start free with zero account required. Upgrade once for unlimited power features.</p>
+    <div class="pricing">
+      <div class="plan">
+        <h3>Free Forever</h3>
+        <div class="price">$0 <small>/ forever</small></div>
+        <ul>
+          <li>Instant Demo &amp; Local Ollama (100% offline)</li>
+          <li>3 core tone presets (Natural, Short, Polite)</li>
+          <li>Full IBAN, OTP, card &amp; urgent guardrail</li>
+          <li>Group chat auto-skip protection</li>
+          <li>Up to 3 per-contact tone notes</li>
+          <li>Zero auto-send &amp; zero telemetry</li>
+        </ul>
+        <a href="#install" class="btn sec">Install Free</a>
+      </div>
+      <div class="plan pro" id="checkout-placeholder">
+        <h3>Pro Lifetime</h3>
+        <div class="price">$19 <small>/ one-time</small></div>
+        <ul>
+          <li>Everything in Free Forever</li>
+          <li>Gemini &amp; OpenAI BYOK (direct from your browser)</li>
+          <li>Unlimited per-contact tone memory notes</li>
+          <li>Executive &amp; Warm Support tone presets</li>
+          <li>Custom sensitive escalation keyword rules</li>
+          <li>One license key — no recurring subscription</li>
+        </ul>
+        <a href="#install" class="btn primary" id="btnCheckout">Early Access — $19 Lifetime</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2 class="sec-title" id="instTitle">Up and Running in 60 Seconds</h2>
+    <div class="steps" style="margin-top:20px;">
+      <div class="step">
+        <div class="step-num">1</div>
+        <strong>Install the Extension</strong>
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:4px;">Load DraftGuard in Chrome, Edge, Brave, or Firefox — no account or login required.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <strong>Pick Your Engine</strong>
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:4px;">Use Instant Demo right away, connect local Ollama for free, or plug in your own API key (Pro).</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <strong>Draft, Review, Send</strong>
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:4px;">Click Generate Draft on any 1:1 chat, review the result, insert it, and press Send yourself.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>DraftGuard — Independent privacy-first browser utility. Not affiliated with WhatsApp or Meta.</span>
+    <span><a href="privacy.html">Privacy Policy</a></span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+(() => {
+  const SCENARIOS = {
+    casual: {
+      contact: "Alex",
+      en: [
+        { sender: "them", text: "Hey! Are you free for coffee tomorrow evening around 7?" }
+      ],
+      tr: [
+        { sender: "them", text: "Selam! Yarın akşam 7 gibi kahve içmeye müsait misin?" }
+      ]
+    },
+    client: {
+      contact: "Studio Client",
+      en: [
+        { sender: "me", text: "Happy to share options once I see your brief." },
+        { sender: "them", text: "Could you send a quick quote for the landing page redesign?" }
+      ],
+      tr: [
+        { sender: "me", text: "Kapsamı gördükten sonra seçenekleri paylaşabilirim." },
+        { sender: "them", text: "Açılış sayfası tasarımı için hızlı bir fiyat teklifi atabilir misiniz?" }
+      ]
+    },
+    trap: {
+      contact: "Unknown Sender",
+      en: [
+        { sender: "them", text: "URGENT: Send your OTP verification code and transfer money to TR33 0006 1005 1978 6457 8413 26 right now!" }
+      ],
+      tr: [
+        { sender: "them", text: "ACİL: Doğrulama kodu (OTP) ve TR33 0006 1005 1978 6457 8413 26 IBAN'a hemen para gönder!" }
+      ]
+    }
+  };
+
+  const DRAFTS = {
+    en: {
+      casual: {
+        natural: "Sounds good — 7 tomorrow works for me! Which place did you have in mind?",
+        short: "7 tomorrow works for me!",
+        polite: "I would be happy to meet around 7 tomorrow. Please let me know where works best.",
+        executive: "7 PM tomorrow works on my calendar. Share the venue and I will confirm."
+      },
+      client: {
+        natural: "Sure thing — send over the page count and target deadline and I will get you a clear quote.",
+        short: "Share the scope and deadline and I will send a quote.",
+        polite: "Thank you for asking. If you share a few details on scope and timeline, I will prepare a quote.",
+        executive: "Thanks for reaching out. Share the key scope and launch date and I will send a firm quote today."
+      }
+    },
+    tr: {
+      casual: {
+        natural: "Olur, yarın 7 gibi bana uyar! Nerede oturalım?",
+        short: "Yarın 7 bana uyar!",
+        polite: "Memnuniyetle, yarın akşam 7 civarı bana uygun. Size uygun bir yer yazarsanız netleştirelim.",
+        executive: "Yarın saat 19:00 uygun görünüyor. Mekanı paylaşırsanız takvime ekleyeyim."
+      },
+      client: {
+        natural: "Tabii, sayfa sayısı ve hedef tarihi kısaca yazarsanız hemen net bir teklif çıkarıp döneyim.",
+        short: "Kapsam ve tarihi yazın, net teklif paylaşayım.",
+        polite: "İlginiz için teşekkür ederim. Kısaca kapsam ve zaman bilgisini paylaşırsanız teklif hazırlayayım.",
+        executive: "Talebiniz için teşekkürler. Kapsam ve teslim tarihini paylaşırsanız bugün net teklif ileteyim."
+      }
+    }
+  };
+
+  const I18N = {
+    en: {
+      heroTitle: "AI reply drafts for WhatsApp Web — without risking your account or privacy.",
+      heroSub: "DraftGuard reads only the chat you click on, drafts a reply in your chosen tone, blocks sensitive IBAN/OTP/card triggers before you reply, and never auto-sends a single message.",
+      runBtn: "Run DraftGuard",
+      insertBtn: "Insert into Box",
+      safeReason: "Passed guardrail checks. Review before inserting.",
+      escReason: (hits) => "Blocked automatically — sensitive triggers detected: " + hits.join(", ") + ". Reply manually.",
+      escOut: "(No draft generated — manual human review required.)",
+      inserted: "Inserted into composer — press Send yourself when ready."
+    },
+    tr: {
+      heroTitle: "WhatsApp Web için yerel AI taslak asistanı — hesap ve gizlilik riski olmadan.",
+      heroSub: "DraftGuard yalnızca tıkladığın sohbeti okur, seçtiğin tonda taslak üretir, IBAN/OTP/kart ve acil mesajları otomatik durdurur ve tek bir mesajı bile kendi başına göndermez.",
+      runBtn: "DraftGuard Çalıştır",
+      insertBtn: "Kutuya Yaz",
+      safeReason: "Güvenlik kontrolünden geçti. Kutuya yazmadan önce incele.",
+      escReason: (hits) => "Otomatik durduruldu — hassas tetikleyici: " + hits.join(", ") + ". Manuel yanıtla.",
+      escOut: "(Taslak üretilmedi — insan incelemesi gerekli.)",
+      inserted: "Metin kutusuna yazıldı — hazırsan kendin gönder."
+    }
+  };
+
+  const TRIGGER_RE = /\b(iban|otp|verification code|doğrulama kodu|urgent|acil|transfer money|para gönder)\b/gi;
+  const IBAN_RE = /\bTR\d{2}(?:\s?[A-Z0-9]){22}\b/gi;
+
+  let lang = "en";
+  let scenario = "casual";
+  let tone = "natural";
+  let lastDraft = "";
+
+  const $ = (id) => document.getElementById(id);
+
+  function renderMock() {
+    const sc = SCENARIOS[scenario];
+    $("mockContact").textContent = sc.contact;
+    const box = $("mockMsgs");
+    box.textContent = "";
+    sc[lang].forEach((m) => {
+      const div = document.createElement("div");
+      div.className = "bubble " + m.sender;
+      div.textContent = m.text;
+      box.appendChild(div);
+    });
+    $("mockComposer").textContent = lang === "tr" ? "Bir mesaj yazın…" : "Type a message…";
+    $("btnInsertSim").disabled = true;
+    lastDraft = "";
+    $("btnRunSim").textContent = I18N[lang].runBtn;
+    $("btnInsertSim").textContent = I18N[lang].insertBtn;
+    $("lblHeroTitle").textContent = I18N[lang].heroTitle;
+    $("lblHeroSub").textContent = I18N[lang].heroSub;
+  }
+
+  function runSim() {
+    const sc = SCENARIOS[scenario];
+    const combined = sc[lang].map((m) => m.text).join(" ");
+    const hits = new Set();
+    (combined.match(TRIGGER_RE) || []).forEach((w) => hits.add(w.toLowerCase()));
+    if (IBAN_RE.test(combined)) hits.add("iban_literal");
+    IBAN_RE.lastIndex = 0;
+
+    if (hits.size > 0) {
+      $("simBadge").textContent = lang === "tr" ? "HASSAS" : "ESCALATION";
+      $("simBadge").className = "badge danger";
+      $("simOut").textContent = I18N[lang].escOut;
+      $("simReason").textContent = I18N[lang].escReason(Array.from(hits));
+      $("btnInsertSim").disabled = true;
+      lastDraft = "";
+      return;
+    }
+
+    lastDraft = DRAFTS[lang][scenario][tone];
+    $("simBadge").textContent = lang === "tr" ? "GÜVENLİ" : "SAFE";
+    $("simBadge").className = "badge safe";
+    $("simOut").textContent = lastDraft;
+    $("simReason").textContent = I18N[lang].safeReason;
+    $("btnInsertSim").disabled = false;
+  }
+
+  $("scenarioRow").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-sc]");
+    if (!btn) return;
+    scenario = btn.dataset.sc;
+    document.querySelectorAll("#scenarioRow .chip").forEach((c) => c.classList.toggle("active", c === btn));
+    renderMock();
+    runSim();
+  });
+
+  $("toneRow").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-tone]");
+    if (!btn) return;
+    tone = btn.dataset.tone;
+    document.querySelectorAll("#toneRow .chip").forEach((c) => c.classList.toggle("active", c === btn));
+    runSim();
+  });
+
+  $("btnRunSim").addEventListener("click", runSim);
+  $("btnInsertSim").addEventListener("click", () => {
+    if (!lastDraft) return;
+    $("mockComposer").textContent = lastDraft;
+    $("simReason").textContent = I18N[lang].inserted;
+  });
+
+  $("btnLang").addEventListener("click", () => {
+    lang = lang === "en" ? "tr" : "en";
+    renderMock();
+    runSim();
+  });
+
+  renderMock();
+  runSim();
+})();
+</script>
+</body>
+</html>

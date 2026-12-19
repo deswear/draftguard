@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>DraftGuard — Privacy Policy</title>
+<style>
+body {
+  background: #060b12; color: #e2e8f0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.65; margin: 0; padding: 40px 20px;
+}
+main { max-width: 720px; margin: 0 auto; }
+h1 { color: #f8fafc; margin-bottom: 8px; }
+h2 { color: #6ee7b7; margin-top: 28px; font-size: 1.1rem; }
+p, li { color: #cbd5e1; font-size: 0.96rem; }
+a { color: #38bdf8; }
+hr { border: none; border-top: 1px solid rgba(148,163,184,0.2); margin: 28px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DraftGuard Privacy Policy</h1>
+  <p><em>Last updated: December 20, 2026</em></p>
+
+  <h2>1. Zero Developer Servers &amp; Zero Telemetry</h2>
+  <p>DraftGuard for WhatsApp Web does not operate any backend server, analytics service, advertising tracker, or error-reporting collector. The developer never receives, stores, reads, or sells your messages, contacts, API keys, or usage behavior.</p>
+
+  <h2>2. Local Browser Storage Only</h2>
+  <p>All settings (preferred provider, default tone, guardrail switches, per-contact tone notes, optional license key, and any Bring-Your-Own-Key API key you enter) are stored solely inside your browser's local <code>chrome.storage.local</code> storage.</p>
+
+  <h2>3. External Requests (Only When You Choose)</h2>
+  <ul>
+    <li><strong>Instant Demo mode:</strong> 100% offline. No network requests leave your browser.</li>
+    <li><strong>Local Ollama mode:</strong> Requests go only to your own local endpoint (default <code>http://localhost:11434</code>).</li>
+    <li><strong>Bring-Your-Own-Key (Gemini / OpenAI):</strong> Only when you explicitly click <em>Generate Draft</em>, the last few messages of the currently open chat are sent directly from your browser to the provider endpoint you selected, using your own API key.</li>
+  </ul>
+
+  <h2>4. Draft-Only Design</h2>
+  <p>DraftGuard never sends WhatsApp messages automatically. You must always review any draft and click Send yourself.</p>
+
+  <hr>
+  <h2>Türkçe Özet</h2>
+  <p>DraftGuard hiçbir geliştirici sunucusuna, analitik aracına veya reklam izleyicisine veri göndermez. Tüm ayarlar, kişi notları ve isteğe bağlı API anahtarları yalnızca tarayıcının yerel depolamasında saklanır. <em>Demo</em> ve <em>Yerel Ollama</em> modlarında sohbetler cihazından hiç çıkmaz. Otomatik mesaj gönderimi yoktur.</p>
+
+  <p style="margin-top:28px;"><a href="index.html">← Back to DraftGuard</a></p>
+</main>
+</body>
+</html>
