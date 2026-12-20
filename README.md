@@ -1,6 +1,6 @@
 # DraftGuard v2.0 for WhatsApp Web
 
-![DraftGuard v2.0 Screenshot](screenshot.png)
+![DraftGuard v2.0 Workflow Demo](demo.gif)
 
 Open-core, local-first WhatsApp Web reply workspace for solo service sellers, clinics, and freelancers. Built with zero backend servers, zero auto-send, zero telemetry, and full MIT-auditable code.
 
