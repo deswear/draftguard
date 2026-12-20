@@ -8,7 +8,6 @@
   const I18N = {
     en: {
       brand: "DraftGuard",
-      draftOnly: "DRAFT ONLY",
       safe: "SAFE",
       escalation: "ESCALATION",
       group: "GROUP",
@@ -19,7 +18,6 @@
       dismissBtn: "Dismiss",
       kbAuto: "KB: Auto-match snippet",
       kbGrounded: (titles) => "Grounded in KB: " + titles.join(", "),
-      crmLabel: "Queue:",
       crmWaiting: (n) => "Waiting: " + n,
       crmSaved: (st) => "Tagged as " + st + ".",
       crmStatuses: {
@@ -54,7 +52,6 @@
     },
     tr: {
       brand: "DraftGuard",
-      draftOnly: "YALNIZ TASLAK",
       safe: "GÜVENLİ",
       escalation: "HASSAS",
       group: "GRUP",
@@ -65,7 +62,6 @@
       dismissBtn: "Temizle",
       kbAuto: "Bilgi Bankası: Otomatik eşleştir",
       kbGrounded: (titles) => "Kaynak (Bilgi Bankası): " + titles.join(", "),
-      crmLabel: "Takip:",
       crmWaiting: (n) => "Bekleyen: " + n,
       crmSaved: (st) => "Etiket güncellendi: " + st,
       crmStatuses: {
@@ -218,7 +214,6 @@
   const body = document.createElement("div");
   body.className = "dg-body";
 
-  // 1-Click CRM status row
   const crmRow = document.createElement("div");
   crmRow.className = "dg-crm-row";
   const crmButtons = {};
@@ -268,7 +263,6 @@
     toneRow.appendChild(b);
   });
 
-  // KB manual selector / auto-match dropdown
   const kbSelect = document.createElement("select");
   kbSelect.className = "dg-kb-select";
 

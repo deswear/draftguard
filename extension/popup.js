@@ -90,7 +90,13 @@
 
   function sendMsg(payload) {
     return new Promise((resolve) => {
-      chrome.runtime.sendMessage(payload, (res) => resolve(res || { ok: false }));
+      chrome.runtime.sendMessage(payload, (res) => {
+        if (chrome.runtime.lastError) {
+          resolve({ ok: false, error: chrome.runtime.lastError.message });
+          return;
+        }
+        resolve(res || { ok: false, error: "empty_response" });
+      });
     });
   }
 
@@ -241,7 +247,6 @@
     renderCrmList(s);
   }
 
-  // Tab navigation
   document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;

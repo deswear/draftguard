@@ -104,7 +104,6 @@ function sanitizeSettingsPatch(patch, current) {
 }
 
 async function verifyLicenseOnlineIfConfigured(key) {
-  if (!GUMROAD_LICENSE_ENDPOINT || !GUMROAD_PRODUCT_ID) return null;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
@@ -144,16 +143,12 @@ function publicSettingsView(settings) {
     skipGroups: settings.skipGroups,
     blockEscalations: settings.blockEscalations,
     lang: settings.lang,
-    contactNotesCount: Object.keys(settings.contactNotes || {}).length,
     customKeywords: settings.customKeywords || [],
     kbSnippets: settings.kbSnippets || [],
     crmPendingCount: pendingQueue.length,
     crmPending: pendingQueue,
-    crmLeads: settings.crmLeads || {},
     styleProfile: settings.styleProfile || null,
     proUnlocked: Boolean(settings.proUnlocked),
-    licenseMasked: settings.licenseKey ? settings.licenseKey.slice(0, 10) + "…" : "",
-    freeNoteLimit: FREE_CONTACT_NOTE_LIMIT,
     freeKbLimit: globalThis.DraftGuardKB.FREE_KB_LIMIT,
     freeCrmLimit: globalThis.DraftGuardCRM.FREE_CRM_LIMIT,
   };
@@ -196,7 +191,7 @@ async function handleMessage(msg) {
     }
     const next = Object.assign({}, settings, { contactNotes: notes });
     await storageSet({ dgSettings: next });
-    return { ok: true, contactNote: notes[key] || "", contactNotesCount: Object.keys(notes).length };
+    return { ok: true, contactNote: notes[key] || "" };
   }
 
   if (msg.type === "dg_kb_save") {
@@ -243,20 +238,12 @@ async function handleMessage(msg) {
     return { ok: true, crmLead: res.lead, settings: publicSettingsView(next) };
   }
 
-  if (msg.type === "dg_crm_delete") {
-    const settings = await getSettings();
-    const leads = globalThis.DraftGuardCRM.removeLead(settings.crmLeads, msg.contactName);
-    const next = Object.assign({}, settings, { crmLeads: leads });
-    await storageSet({ dgSettings: next });
-    return { ok: true, settings: publicSettingsView(next) };
-  }
-
   if (msg.type === "dg_style_save") {
     const settings = await getSettings();
     const profile = globalThis.DraftGuardStyle.analyzeStyleSamples(msg.samplesText, msg.toggles);
     const next = Object.assign({}, settings, { styleProfile: profile });
     await storageSet({ dgSettings: next });
-    return { ok: true, styleProfile: profile, styleHint: globalThis.DraftGuardStyle.buildStyleHint(profile), settings: publicSettingsView(next) };
+    return { ok: true, styleProfile: profile, settings: publicSettingsView(next) };
   }
 
   if (msg.type === "dg_export_backup") {

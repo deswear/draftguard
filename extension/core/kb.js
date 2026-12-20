@@ -88,19 +88,9 @@
     return scored.slice(0, limit).map((item) => item.snippet);
   }
 
-  function formatSnippetContext(snippets) {
-    if (!Array.isArray(snippets) || snippets.length === 0) return "";
-    return snippets
-      .map((s) => "- " + s.title + ": " + s.content)
-      .join("\n");
-  }
-
   return {
     FREE_KB_LIMIT,
-    normalizeText,
-    tokenize,
     normalizeSnippet,
     matchKnowledgeSnippets,
-    formatSnippetContext,
   };
 });

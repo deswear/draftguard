@@ -344,14 +344,11 @@
   }
 
   return {
-    DEFAULT_SENSITIVE_KEYWORDS,
     isValidLuhn,
     isValidTckn,
     isValidIbanToken,
-    findSensitiveTriggers,
     evaluateIncomingGate,
     sanitizeDraftReply,
-    constantTimeEquals,
     computeLicenseChecksum,
     verifyOfflineLicenseKey,
   };

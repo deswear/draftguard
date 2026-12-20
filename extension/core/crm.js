@@ -9,15 +9,7 @@
   "use strict";
 
   const FREE_CRM_LIMIT = 3;
-
-  const STATUS_META = {
-    needs_quote: { en: "Needs Quote", tr: "Teklif Bekliyor" },
-    follow_up: { en: "Follow Up", tr: "Dönüş Yap" },
-    waiting_payment: { en: "Waiting Payment", tr: "Ödeme Bekliyor" },
-    done: { en: "Done", tr: "Tamam" },
-  };
-
-  const VALID_STATUSES = new Set(Object.keys(STATUS_META));
+  const VALID_STATUSES = new Set(["needs_quote", "follow_up", "waiting_payment", "done"]);
 
   function normalizeChatKey(contactName) {
     return String(contactName || "")
@@ -44,21 +36,13 @@
     return { ok: true, lead: next[key], leads: next };
   }
 
-  function removeLead(leads, contactName) {
-    const key = normalizeChatKey(contactName);
-    const next = Object.assign({}, leads && typeof leads === "object" ? leads : {});
-    delete next[key];
-    return next;
-  }
-
-  function getPendingQueue(leads, statusFilter) {
+  function getPendingQueue(leads) {
     const src = leads && typeof leads === "object" ? leads : {};
     const items = [];
     for (const k of Object.keys(src)) {
       const lead = src[k];
       if (!lead || !VALID_STATUSES.has(lead.status)) continue;
       if (lead.status === "done") continue;
-      if (statusFilter && statusFilter !== "all" && lead.status !== statusFilter) continue;
       items.push(lead);
     }
     items.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
@@ -122,11 +106,8 @@
 
   return {
     FREE_CRM_LIMIT,
-    STATUS_META,
-    VALID_STATUSES,
     normalizeChatKey,
     upsertLead,
-    removeLead,
     getPendingQueue,
     exportBackupJson,
     parseBackupJson,
