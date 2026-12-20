@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run unit tests and static network-allowlist audit
+        run: node --test tests/guard.test.mjs tests/providers.test.mjs tests/v2_workflow.test.mjs
+      - name: Build and verify Chrome & Firefox extension archives
+        run: python3 build.py

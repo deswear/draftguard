@@ -190,31 +190,32 @@ footer {
   </nav>
 
   <section class="hero">
-    <h1 id="lblHeroTitle">AI reply drafts for WhatsApp Web — without risking your account or privacy.</h1>
-    <p id="lblHeroSub">DraftGuard reads only the chat you click on, drafts a reply in your chosen tone, blocks sensitive IBAN/OTP/card triggers before you reply, and never auto-sends a single message.</p>
+    <h1 id="lblHeroTitle">Local reply operations for WhatsApp Web — real prices, follow-up queue, zero auto-send.</h1>
+    <p id="lblHeroSub">Built for solo service sellers, clinics, and freelancers. Ground replies in your own local Knowledge Base, track who still needs a quote or follow-up, and block IBAN/OTP traps before drafting. Full MIT source auditable on GitHub.</p>
     <div class="cta-row">
       <a href="#demo" class="btn primary" id="ctaDemo">Try Interactive Demo</a>
-      <a href="#pricing" class="btn sec" id="ctaBuy">Get Pro Lifetime — $19</a>
+      <a href="https://github.com/deswear/draftguard" class="btn sec" target="_blank" rel="noopener noreferrer">Audit MIT Source</a>
+      <a href="#pricing" class="btn sec" id="ctaBuy">Pro Lifetime — $19</a>
     </div>
-    <p class="hero-meta" id="lblEyebrow">Chrome · Edge · Firefox · Zero cloud servers</p>
+    <p class="hero-meta" id="lblEyebrow">v2.0.0 · Chrome · Edge · Brave · Firefox · Zero cloud servers</p>
   </section>
 
   <section class="trust-strip">
     <div class="trust-card">
-      <strong id="t1t">Zero Auto-Send</strong>
-      <span id="t1d">You always review and press Send yourself. Lower account risk by design.</span>
+      <strong id="t1t">Business Knowledge Base</strong>
+      <span id="t1d">Save your real prices, hours, and booking rules once locally. Matching facts ground every draft.</span>
     </div>
     <div class="trust-card">
-      <strong id="t2t">IBAN / OTP / Card Guard</strong>
-      <span id="t2d">Stops financial, verification-code, and urgent chats for manual review.</span>
+      <strong id="t2t">Follow-Up Queue + Backup</strong>
+      <span id="t2d">1-click Quote / Follow Up / Payment tags with JSON backup so no lead slips through.</span>
     </div>
     <div class="trust-card">
-      <strong id="t3t">Local-First &amp; Offline Ready</strong>
-      <span id="t3d">Runs with local Ollama for free — or bring your own Gemini / OpenAI key.</span>
+      <strong id="t3t">IBAN / OTP / Card Guard</strong>
+      <span id="t3d">Deterministic Luhn, TCKN, IBAN, and urgent blockers run before and after drafting.</span>
     </div>
     <div class="trust-card">
-      <strong id="t4t">Zero Telemetry</strong>
-      <span id="t4d">No developer servers, no tracking pixels, no analytics, no chat storage in the cloud.</span>
+      <strong id="t4t">100% Auditable MIT Core</strong>
+      <span id="t4d">Inspect every fetch call and run the 18-test CI network-allowlist audit on GitHub.</span>
     </div>
   </section>
 
@@ -264,28 +265,28 @@ footer {
     <p class="sec-sub" id="priceSub">Start free with zero account required. Upgrade once for unlimited power features.</p>
     <div class="pricing">
       <div class="plan">
-        <h3>Free Forever</h3>
-        <div class="price">$0 <small>/ forever</small></div>
+        <h3>Free MIT Core</h3>
+        <div class="price">$0 <small>/ open source</small></div>
         <ul>
-          <li>Instant Demo &amp; Local Ollama (100% offline)</li>
-          <li>3 core tone presets (Natural, Short, Polite)</li>
-          <li>Full IBAN, OTP, card &amp; urgent guardrail</li>
-          <li>Group chat auto-skip protection</li>
-          <li>Up to 3 per-contact tone notes</li>
+          <li>Full MIT source on GitHub + 18-test CI audit</li>
+          <li>Instant Demo &amp; Local Ollama (offline)</li>
+          <li>3 Business Knowledge Base snippets</li>
+          <li>3 active Follow-Up Queue chats + JSON backup</li>
+          <li>Full IBAN, Luhn card, TCKN &amp; OTP guardrails</li>
           <li>Zero auto-send &amp; zero telemetry</li>
         </ul>
-        <a href="#install" class="btn sec">Install Free</a>
+        <a href="https://github.com/deswear/draftguard" class="btn sec" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
       </div>
       <div class="plan pro" id="checkout-placeholder">
         <h3>Pro Lifetime</h3>
         <div class="price">$19 <small>/ one-time</small></div>
         <ul>
-          <li>Everything in Free Forever</li>
-          <li>Gemini &amp; OpenAI BYOK (direct from your browser)</li>
-          <li>Unlimited per-contact tone memory notes</li>
-          <li>Executive &amp; Warm Support tone presets</li>
-          <li>Custom sensitive escalation keyword rules</li>
-          <li>One license key — no recurring subscription</li>
+          <li>Everything in Free MIT Core</li>
+          <li>Unlimited Business Knowledge Base snippets</li>
+          <li>Unlimited Follow-Up Queue CRM tags</li>
+          <li>Sample-based Style Profile (no DOM scraping)</li>
+          <li>Direct Gemini &amp; OpenAI BYOK</li>
+          <li>Pre-built signed packs + lifetime updates</li>
         </ul>
         <a href="https://berkehan8.gumroad.com/l/tlsckc" class="btn primary" id="btnCheckout" target="_blank" rel="noopener noreferrer">Get Pro Lifetime — $19</a>
       </div>
@@ -402,21 +403,21 @@ footer {
 
   const I18N = {
     en: {
-      heroTitle: "AI reply drafts for WhatsApp Web — without risking your account or privacy.",
-      heroSub: "DraftGuard reads only the chat you click on, drafts a reply in your chosen tone, blocks sensitive IBAN/OTP/card triggers before you reply, and never auto-sends a single message.",
+      heroTitle: "Local reply operations for WhatsApp Web — real prices, follow-up queue, zero auto-send.",
+      heroSub: "Built for solo service sellers, clinics, and freelancers. Ground replies in your own local Knowledge Base, track who still needs a quote or follow-up, and block IBAN/OTP traps before drafting. Full MIT source auditable on GitHub.",
       runBtn: "Run DraftGuard",
       insertBtn: "Insert into Box",
-      safeReason: "Passed guardrail checks. Review before inserting.",
+      safeReason: "Grounded in local KB (Standard Pricing). Review before sending.",
       escReason: (hits) => "Blocked automatically — sensitive triggers detected: " + hits.join(", ") + ". Reply manually.",
       escOut: "(No draft generated — manual human review required.)",
       inserted: "Inserted into composer — press Send yourself when ready."
     },
     tr: {
-      heroTitle: "WhatsApp Web için yerel AI taslak asistanı — hesap ve gizlilik riski olmadan.",
-      heroSub: "DraftGuard yalnızca tıkladığın sohbeti okur, seçtiğin tonda taslak üretir, IBAN/OTP/kart ve acil mesajları otomatik durdurur ve tek bir mesajı bile kendi başına göndermez.",
+      heroTitle: "WhatsApp Web için yerel yanıt çalışma alanı — gerçek fiyat, takip kuyruğu, sıfır otomatik gönderim.",
+      heroSub: "Klinik, freelancer ve küçük işletmeler için. Yanıtları kendi yerel Bilgi Bankana dayandır, teklif/dönüş bekleyenleri takip et ve IBAN/OTP tuzaklarını taslak öncesi durdur. Tüm kaynak kod MIT lisansıyla GitHub'da açık.",
       runBtn: "DraftGuard Çalıştır",
       insertBtn: "Kutuya Yaz",
-      safeReason: "Güvenlik kontrolünden geçti. Kutuya yazmadan önce incele.",
+      safeReason: "Yerel Bilgi Bankasından doğrulandı (Standart Fiyat). Göndermeden önce kontrol et.",
       escReason: (hits) => "Otomatik durduruldu — hassas tetikleyici: " + hits.join(", ") + ". Manuel yanıtla.",
       escOut: "(Taslak üretilmedi — insan incelemesi gerekli.)",
       inserted: "Metin kutusuna yazıldı — hazırsan kendin gönder."

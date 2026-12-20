@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DraftGuard v2.0</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="hdr">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="DraftGuard" width="24" height="24">
+      <div>
+        <h1>DraftGuard v2.0</h1>
+        <span class="sub" id="lblSubtitle">Local WhatsApp Web Workspace</span>
+      </div>
+    </div>
+    <button type="button" id="btnLang" class="lang-btn">EN | TR</button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="engine" id="tabEngine">Engine</button>
+    <button type="button" class="tab" data-tab="kb" id="tabKb">KB</button>
+    <button type="button" class="tab" data-tab="crm" id="tabCrm">Queue</button>
+    <button type="button" class="tab" data-tab="style" id="tabStyle">Style</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: ENGINE & GUARD -->
+    <section class="pane" id="pane-engine">
+      <div class="trust-bar" id="lblTrust">Local-only · Zero auto-send · MIT auditable core</div>
+
+      <label class="field">
+        <span id="lblProvider">AI Provider</span>
+        <select id="selProvider">
+          <option value="local_demo">Instant Demo (Free Offline)</option>
+          <option value="ollama">Local Ollama (Free Offline)</option>
+          <option value="gemini">Gemini BYOK (Pro)</option>
+          <option value="openai">OpenAI BYOK (Pro)</option>
+        </select>
+      </label>
+
+      <div id="ollamaFields" class="group hidden">
+        <label class="field">
+          <span id="lblOllamaUrl">Ollama URL</span>
+          <input id="inpOllamaUrl" type="text" placeholder="http://localhost:11434">
+        </label>
+        <label class="field">
+          <span id="lblOllamaModel">Ollama Model</span>
+          <input id="inpOllamaModel" type="text" placeholder="llama3.2:3b">
+        </label>
+      </div>
+
+      <div id="byokFields" class="group hidden">
+        <label class="field">
+          <span id="lblApiKey">API Key (stored locally on this device)</span>
+          <input id="inpApiKey" type="password" placeholder="Enter your API key…">
+        </label>
+        <label class="field" id="geminiModelRow">
+          <span>Gemini Model</span>
+          <input id="inpGeminiModel" type="text" placeholder="gemini-2.5-flash">
+        </label>
+        <label class="field hidden" id="openaiModelRow">
+          <span>OpenAI Model</span>
+          <input id="inpOpenaiModel" type="text" placeholder="gpt-4o-mini">
+        </label>
+      </div>
+
+      <label class="field">
+        <span id="lblTone">Default Tone</span>
+        <select id="selTone">
+          <option value="natural">Natural</option>
+          <option value="short">Short</option>
+          <option value="polite">Polite</option>
+          <option value="executive">Executive (Pro)</option>
+          <option value="warm_support">Warm Support (Pro)</option>
+        </select>
+      </label>
+
+      <div class="toggles">
+        <label class="toggle">
+          <input type="checkbox" id="chkSkipGroups" checked>
+          <span id="lblSkipGroups">Skip group chats</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="chkBlockEsc" checked>
+          <span id="lblBlockEsc">Block IBAN / OTP / card / urgent triggers</span>
+        </label>
+      </div>
+
+      <button type="button" id="btnSave" class="btn primary">Save Settings</button>
+      <div id="saveStatus" class="status"></div>
+
+      <section class="pro-box">
+        <div class="pro-head">
+          <strong id="lblProTitle">Pro License</strong>
+          <span id="proPill" class="pill free">FREE</span>
+        </div>
+        <div class="pro-row">
+          <input id="inpLicense" type="text" placeholder="License key (Gumroad or DGPRO-…)">
+          <button type="button" id="btnActivate" class="btn sec">Activate</button>
+        </div>
+        <div id="proStatus" class="status"></div>
+      </section>
+    </section>
+
+    <!-- TAB 2: BUSINESS KNOWLEDGE BASE -->
+    <section class="pane hidden" id="pane-kb">
+      <div class="pane-head">
+        <strong id="lblKbTitle">Business Knowledge Base</strong>
+        <span id="kbCountPill" class="pill free">0/3</span>
+      </div>
+      <p class="hint" id="lblKbHint">Paste prices, hours, address, or booking rules once. Matching snippets ground your drafts accurately.</p>
+      <label class="field">
+        <span id="lblKbName">Snippet Title</span>
+        <input id="inpKbTitle" type="text" placeholder="e.g. Opening Hours / Price List">
+      </label>
+      <label class="field">
+        <span id="lblKbKw">Keywords (comma-separated)</span>
+        <input id="inpKbKeywords" type="text" placeholder="price, quote, fiyat, teklif">
+      </label>
+      <label class="field">
+        <span id="lblKbContent">Verified Fact</span>
+        <textarea id="inpKbContent" rows="3" placeholder="Mon-Sat 09:00-19:00. Standard checkup starts at $45."></textarea>
+      </label>
+      <button type="button" id="btnKbAdd" class="btn primary">Save Snippet</button>
+      <div id="kbStatus" class="status"></div>
+      <div id="kbList" class="item-list"></div>
+    </section>
+
+    <!-- TAB 3: FOLLOW-UP QUEUE & BACKUP -->
+    <section class="pane hidden" id="pane-crm">
+      <div class="pane-head">
+        <strong id="lblCrmTitle">Follow-Up Queue</strong>
+        <span id="crmCountPill" class="pill free">0/3</span>
+      </div>
+      <div id="crmList" class="item-list"></div>
+      <div class="pro-box">
+        <strong id="lblBackupTitle">Local JSON Backup</strong>
+        <div class="row-gap">
+          <button type="button" id="btnExport" class="btn sec flex1">Export JSON</button>
+          <button type="button" id="btnImport" class="btn sec flex1">Import JSON</button>
+        </div>
+        <textarea id="txtBackup" rows="3" placeholder="Backup JSON appears here or paste JSON to restore…"></textarea>
+        <div id="crmStatus" class="status"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SAMPLE-BASED STYLE PROFILE -->
+    <section class="pane hidden" id="pane-style">
+      <div class="pane-head">
+        <strong id="lblStyleTitle">Style Profile (Pro)</strong>
+        <span id="styleBadge" class="pill free">READY</span>
+      </div>
+      <p class="hint" id="lblStyleHint">Paste 3–10 of your own sent replies (one per line). No DOM scraping.</p>
+      <textarea id="txtStyleSamples" rows="4" placeholder="Sure, 7 works for me. Let me know the place.&#10;Thanks for reaching out! Share scope and I'll send a quote."></textarea>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="chkStyleShort"> <span id="lblStShort">Prefer short replies</span></label>
+        <label class="toggle"><input type="checkbox" id="chkStyleFormal"> <span id="lblStFormal">Prefer formal tone</span></label>
+        <label class="toggle"><input type="checkbox" id="chkStyleEmoji"> <span id="lblStEmoji">Allow subtle emoji</span></label>
+      </div>
+      <button type="button" id="btnStyleSave" class="btn primary">Analyze &amp; Save Style</button>
+      <div id="styleStatus" class="status"></div>
+    </section>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

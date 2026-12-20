@@ -7,6 +7,13 @@
     <language>en</language>
     <lastBuildDate>Sun, 20 Dec 2026 10:55:00 GMT</lastBuildDate>
     <item>
+      <title>DraftGuard v2.0.0 — MIT Open-Core, Knowledge Base, Follow-Up Queue</title>
+      <link>https://deswear.github.io/draftguard/</link>
+      <guid>https://deswear.github.io/draftguard/#v2.0.0</guid>
+      <pubDate>Sun, 20 Dec 2026 11:50:00 GMT</pubDate>
+      <description>Full MIT extension source published on GitHub with CI network-allowlist audit, local Business Knowledge Base, Follow-Up Queue CRM + JSON backup, and sample-based Style Profile.</description>
+    </item>
+    <item>
       <title>How DraftGuard Blocks IBAN, Card, and OTP Messages</title>
       <link>https://deswear.github.io/draftguard/guides/iban-otp-card-guardrail.html</link>
       <guid>https://deswear.github.io/draftguard/guides/iban-otp-card-guardrail.html</guid>

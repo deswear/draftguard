@@ -1,0 +1,124 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 380px;
+  background: #0b121c;
+  color: #f1f5f9;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+}
+.hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  background: #0f172a;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+.brand { display: flex; align-items: center; gap: 9px; }
+h1 { font-size: 14.5px; font-weight: 800; color: #f8fafc; line-height: 1.1; }
+.sub { font-size: 11.5px; color: #cbd5e1; }
+.lang-btn {
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: #1e293b;
+  color: #f1f5f9;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #0f172a;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+.tab {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 9px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.tab.active {
+  color: #6ee7b7;
+  border-bottom-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+}
+main { padding: 12px 14px 14px; }
+.pane { display: flex; flex-direction: column; gap: 9px; }
+.pane-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.hint { font-size: 12px; color: #cbd5e1; line-height: 1.4; }
+.trust-bar {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  color: #a7f3d0;
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font-size: 12px; font-weight: 600; color: #e2e8f0; }
+select, input[type="text"], input[type="password"], textarea {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-family: inherit;
+  outline: none;
+}
+textarea { resize: vertical; line-height: 1.4; }
+select:focus, input:focus, textarea:focus { border-color: #10b981; }
+.group { display: flex; flex-direction: column; gap: 8px; padding: 9px; border-radius: 9px; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.16); }
+.hidden { display: none !important; }
+.toggles { display: flex; flex-direction: column; gap: 6px; }
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #e2e8f0; cursor: pointer; }
+.toggle input { accent-color: #10b981; }
+.btn {
+  border: none;
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn.primary { background: #047857; color: #ffffff; }
+.btn.sec { background: #1e293b; color: #f1f5f9; border: 1px solid rgba(148, 163, 184, 0.34); white-space: nowrap; }
+.btn.sm { padding: 4px 8px; font-size: 11.5px; }
+.btn.danger { background: #991b1b; color: #ffffff; }
+.flex1 { flex: 1; }
+.row-gap { display: flex; gap: 6px; }
+.status { font-size: 11.5px; color: #cbd5e1; min-height: 15px; line-height: 1.35; }
+.pro-box {
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pro-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+.pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em; }
+.pill.free { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; }
+.pill.pro { background: rgba(245, 158, 11, 0.24); color: #fef08a; border: 1px solid rgba(245, 158, 11, 0.45); }
+.pro-row { display: flex; gap: 6px; }
+.item-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+.item-card {
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 9px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.item-title { font-size: 12.5px; font-weight: 700; color: #f8fafc; }
+.item-meta { font-size: 11.5px; color: #cbd5e1; }
