@@ -89,6 +89,28 @@ test("sanitizeDraftReply leaves clean replies untouched", () => {
   assert.equal(res.cleanText, "Sounds good, let's meet at 7 tomorrow!");
 });
 
+test("isValidIbanToken verifies ISO 7064 mod-97 checksum", () => {
+  assert.equal(guard.isValidIbanToken("TR33 0006 1005 1978 6457 8413 26"), true);
+  assert.equal(guard.isValidIbanToken("TR34 0006 1005 1978 6457 8413 26"), false);
+  assert.equal(guard.isValidIbanToken("TR33 0006 1005"), false);
+});
+
+test("sanitizeDraftReply redacts contextual EN/TR OTP codes without breaking normal numbers", () => {
+  const resEn = guard.sanitizeDraftReply("Your verification code is 482910.", 200);
+  assert.equal(resEn.blocked, true);
+  assert.ok(resEn.redactions.includes("otp_code"));
+  assert.ok(!resEn.cleanText.includes("482910"));
+
+  const resTr = guard.sanitizeDraftReply("Onay kodunuz: 913482", 200);
+  assert.equal(resTr.blocked, true);
+  assert.ok(resTr.redactions.includes("otp_code"));
+  assert.ok(!resTr.cleanText.includes("913482"));
+
+  const safe = guard.sanitizeDraftReply("Checkup is $45 at 1400", 200);
+  assert.equal(safe.blocked, false);
+  assert.equal(safe.cleanText, "Checkup is $45 at 1400");
+});
+
 test("offline license key checksum verification works deterministically", () => {
   const body = "ABCD-EFGH";
   const chk = guard.computeLicenseChecksum(body);

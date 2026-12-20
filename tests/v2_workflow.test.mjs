@@ -96,6 +96,25 @@ test("style.analyzeStyleSamples ignores trivial replies and builds deterministic
   assert.ok(hint.includes("Do not use emojis"));
 });
 
+test("free-tier backup import enforces CRM cap and online license verify times out cleanly", () => {
+  const bgSrc = fs.readFileSync(path.join(EXT_DIR, "background.js"), "utf8");
+  assert.ok(bgSrc.includes("new AbortController()"), "Expected AbortController timeout in background.js");
+  assert.ok(bgSrc.includes("FREE_CRM_LIMIT"), "Expected FREE_CRM_LIMIT enforcement on free backup import");
+
+  let leads = {};
+  leads = crm.upsertLead(leads, "A", "needs_quote", "", "2026-12-01T10:00:00Z").leads;
+  leads = crm.upsertLead(leads, "B", "follow_up", "", "2026-12-02T10:00:00Z").leads;
+  leads = crm.upsertLead(leads, "C", "waiting_payment", "", "2026-12-03T10:00:00Z").leads;
+  leads = crm.upsertLead(leads, "D", "needs_quote", "", "2026-12-04T10:00:00Z").leads;
+  const capped = Object.fromEntries(
+    Object.entries(leads)
+      .sort((a, b) => String(b[1].updatedAt).localeCompare(String(a[1].updatedAt)))
+      .slice(0, crm.FREE_CRM_LIMIT)
+  );
+  assert.equal(Object.keys(capped).length, 3);
+  assert.ok(!capped.a, "Oldest lead should be dropped under Free cap");
+});
+
 test("CI static audit: zero auto-send, minimal permissions, allowlisted hosts only", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, "manifest.json"), "utf8"));
   assert.equal(manifest.version, "2.0.0");

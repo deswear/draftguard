@@ -105,6 +105,8 @@ function sanitizeSettingsPatch(patch, current) {
 
 async function verifyLicenseOnlineIfConfigured(key) {
   if (!GUMROAD_LICENSE_ENDPOINT || !GUMROAD_PRODUCT_ID) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const body = new URLSearchParams({
       product_id: GUMROAD_PRODUCT_ID,
@@ -115,6 +117,7 @@ async function verifyLicenseOnlineIfConfigured(key) {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: body.toString(),
+      signal: ctrl.signal,
     });
     if (!res.ok) return false;
     const data = await res.json();
@@ -123,6 +126,8 @@ async function verifyLicenseOnlineIfConfigured(key) {
     return true;
   } catch (_err) {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -266,10 +271,26 @@ async function handleMessage(msg) {
     const kbList = settings.proUnlocked
       ? parsed.data.kbSnippets
       : parsed.data.kbSnippets.slice(0, globalThis.DraftGuardKB.FREE_KB_LIMIT);
+    let crmLeads = parsed.data.crmLeads;
+    let contactNotes = parsed.data.contactNotes;
+    if (!settings.proUnlocked) {
+      const entries = Object.entries(crmLeads || {}).sort((a, b) =>
+        String((b[1] && b[1].updatedAt) || "").localeCompare(String((a[1] && a[1].updatedAt) || ""))
+      );
+      const capped = entries.slice(0, globalThis.DraftGuardCRM.FREE_CRM_LIMIT);
+      crmLeads = Object.fromEntries(capped);
+      const filteredNotes = {};
+      for (const [k] of capped) {
+        if (contactNotes && Object.prototype.hasOwnProperty.call(contactNotes, k)) {
+          filteredNotes[k] = contactNotes[k];
+        }
+      }
+      contactNotes = filteredNotes;
+    }
     const next = Object.assign({}, settings, {
       kbSnippets: kbList,
-      crmLeads: parsed.data.crmLeads,
-      contactNotes: parsed.data.contactNotes,
+      crmLeads,
+      contactNotes,
       styleProfile: parsed.data.styleProfile,
       customKeywords: parsed.data.customKeywords,
     });

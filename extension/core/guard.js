@@ -78,6 +78,7 @@
   const TCKN_CANDIDATE_REGEX = /\b[1-9]\d{10}\b/g;
   const API_KEY_REGEX = /\b(?:AIza[0-9A-Za-z\-_]{20,}|sk-[0-9A-Za-z\-_]{20,}|ghp_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|xox[baprs]-[0-9A-Za-z\-]{10,})\b/g;
   const BEARER_REGEX = /\bBearer\s+[A-Za-z0-9\-._~+/]+=*\b/gi;
+  const OTP_CONTEXT_REGEX = /(\b(?:otp|one[- ]time password|verification code|2fa|passcode|pin code|doğrulama kod[a-zçğıöşü]*|dogrulama kod[a-zçğıöşü]*|onay kod[a-zçğıöşü]*|tek kullanımlık|tek kullanimlik)\b[^\n\d]{0,18})(\d{4,8})\b/gi;
 
   function normalizeText(value) {
     return String(value || "")
@@ -121,7 +122,21 @@
     const compact = String(token || "").replace(/\s+/g, "").toUpperCase();
     if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(compact)) return false;
     if (compact.startsWith("TR") && compact.length !== 26) return false;
-    return true;
+    const rearranged = compact.slice(4) + compact.slice(0, 4);
+    let rem = 0;
+    for (let i = 0; i < rearranged.length; i++) {
+      const code = rearranged.charCodeAt(i);
+      if (code >= 48 && code <= 57) {
+        rem = (rem * 10 + (code - 48)) % 97;
+      } else if (code >= 65 && code <= 90) {
+        const val = code - 55;
+        rem = (rem * 10 + Math.floor(val / 10)) % 97;
+        rem = (rem * 10 + (val % 10)) % 97;
+      } else {
+        return false;
+      }
+    }
+    return rem === 1;
   }
 
   function findSensitiveTriggers(text, customKeywords) {
@@ -245,6 +260,15 @@
       redactions.push("bearer_token");
     }
     BEARER_REGEX.lastIndex = 0;
+
+    // Redact contextual OTP / verification codes
+    OTP_CONTEXT_REGEX.lastIndex = 0;
+    if (OTP_CONTEXT_REGEX.test(out)) {
+      OTP_CONTEXT_REGEX.lastIndex = 0;
+      out = out.replace(OTP_CONTEXT_REGEX, "$1[REDACTED_OTP]");
+      redactions.push("otp_code");
+    }
+    OTP_CONTEXT_REGEX.lastIndex = 0;
 
     // Redact IBAN literals
     out = out.replace(IBAN_REGEX, (match) => {
