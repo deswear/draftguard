@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>DraftGuard Technical Notes</title>
+    <link>https://deswear.github.io/draftguard/</link>
+    <description>Release notes and technical guides for DraftGuard for WhatsApp Web.</description>
+    <language>en</language>
+    <lastBuildDate>Sun, 20 Dec 2026 10:55:00 GMT</lastBuildDate>
+    <item>
+      <title>How DraftGuard Blocks IBAN, Card, and OTP Messages</title>
+      <link>https://deswear.github.io/draftguard/guides/iban-otp-card-guardrail.html</link>
+      <guid>https://deswear.github.io/draftguard/guides/iban-otp-card-guardrail.html</guid>
+      <pubDate>Sun, 20 Dec 2026 10:55:00 GMT</pubDate>
+      <description>Deterministic Luhn, TCKN, IBAN block matching, and EN/TR keyword gating before and after LLM drafting.</description>
+    </item>
+    <item>
+      <title>Run Local Ollama Drafts on WhatsApp Web</title>
+      <link>https://deswear.github.io/draftguard/guides/whatsapp-web-local-ollama.html</link>
+      <guid>https://deswear.github.io/draftguard/guides/whatsapp-web-local-ollama.html</guid>
+      <pubDate>Sun, 20 Dec 2026 10:55:00 GMT</pubDate>
+      <description>Model RAM estimates, /api/chat payload verification, and OLLAMA_ORIGINS setup for local-only drafting.</description>
+    </item>
+    <item>
+      <title>DraftGuard v1.0.0</title>
+      <link>https://deswear.github.io/draftguard/</link>
+      <guid>https://deswear.github.io/draftguard/#v1.0.0</guid>
+      <pubDate>Sun, 20 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Initial release: draft-only WhatsApp Web extension with Local Ollama, Instant Demo, and deterministic guardrails.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>How DraftGuard Blocks IBAN, Card, and OTP Messages — Technical Guide</title>
+<meta name="description" content="Deterministic client-side guardrails before and after LLM calls: Luhn credit-card validation, Turkish ID checksum, IBAN block matching, and EN/TR escalation keywords.">
+<link rel="canonical" href="https://deswear.github.io/draftguard/guides/iban-otp-card-guardrail.html">
+<meta property="og:title" content="How DraftGuard Blocks IBAN, Card, and OTP Messages">
+<meta property="og:description" content="Why regex alone fails and how DraftGuard runs Luhn, TCKN, IBAN, and keyword checks deterministically before and after drafting.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://deswear.github.io/draftguard/guides/iban-otp-card-guardrail.html">
+<style>
+body {
+  background: #060b12; color: #e2e8f0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px; line-height: 1.65; margin: 0; padding: 36px 20px 64px;
+}
+main { max-width: 740px; margin: 0 auto; }
+nav { margin-bottom: 24px; font-size: 0.92rem; color: #cbd5e1; }
+nav a { color: #6ee7b7; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+h1 { color: #f8fafc; font-size: clamp(1.65rem, 3.6vw, 2.2rem); line-height: 1.2; margin: 0 0 12px; }
+h2 { color: #6ee7b7; font-size: 1.2rem; margin: 30px 0 10px; }
+p, li { color: #cbd5e1; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 8px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em; background: #0f172a; color: #e2e8f0;
+  padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #0d1622; border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 10px; padding: 14px 16px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: 0.88rem; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.92rem; }
+th, td { border: 1px solid rgba(148, 163, 184, 0.22); padding: 9px 11px; text-align: left; }
+th { background: #0f172a; color: #f8fafc; }
+td { color: #cbd5e1; }
+.meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 24px; }
+footer { border-top: 1px solid rgba(148, 163, 184, 0.2); margin-top: 40px; padding-top: 18px; font-size: 0.9rem; color: #cbd5e1; }
+footer a { color: #6ee7b7; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="../">← DraftGuard Home</a> &nbsp;·&nbsp; <a href="whatsapp-web-local-ollama.html">Local Ollama Setup</a> &nbsp;·&nbsp; <a href="../privacy.html">Privacy</a></nav>
+
+  <h1>How DraftGuard Blocks IBAN, Card, and OTP Messages</h1>
+  <p class="meta">Updated December 20, 2026 · Implementation notes from <code>extension/core/guard.js</code></p>
+
+  <p>Asking an LLM prompt to "ignore sensitive messages" fails when a message looks urgent or mixes social phrasing with account numbers. DraftGuard runs deterministic JavaScript checks in <code>extension/core/guard.js</code> twice: once on the incoming burst <strong>before</strong> any model is called, and again on the model output <strong>before</strong> the draft appears in the panel.</p>
+
+  <h2>1. Input Gate (Runs Before Any Provider Call)</h2>
+  <p>When you click <strong>Generate Draft</strong>, <code>evaluateIncomingGate()</code> inspects up to the last 3 consecutive incoming messages from the other person:</p>
+  <ol>
+    <li><strong>Group check:</strong> If the header contains a group icon, participant label, comma-separated members, or message author tags, drafting stops with <code>group_skipped</code> (default on).</li>
+    <li><strong>Turn check:</strong> If the last message was sent by you, drafting stops with <code>last_sender_me</code>.</li>
+    <li><strong>Sensitive escalation check:</strong> If any rule below matches, no network or Ollama request fires. The panel flags <code>ESCALATION</code> and prints the exact matched trigger names for manual review.</li>
+  </ol>
+
+  <table>
+    <thead>
+      <tr><th>Check</th><th>Rule used</th><th>Why naive regex falls short</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Payment cards</td><td>13–19 digits passing <code>isValidLuhn()</code>, repeated digits rejected</td><td>Avoids false positives on order IDs and tracking numbers</td></tr>
+      <tr><td>IBAN literals</td><td>Grouped block pattern <code>\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,6}(?:[ ]?[A-Z0-9]{1,4})?\b</code> + TR 26-char length check</td><td>Greedy <code>\s?</code> regexes swallow the word after an IBAN and break validation</td></tr>
+      <tr><td>Turkish ID (TCKN)</td><td>11 digits starting non-zero, passing 10th and 11th checksum digits</td><td>Prevents flagging arbitrary 11-digit phone or invoice numbers</td></tr>
+      <tr><td>API keys / tokens</td><td>Known prefixes (<code>AIza...</code>, <code>sk-...</code>, <code>ghp_...</code>, <code>Bearer ...</code>)</td><td>Stops credentials copied into chat from being echoed to another provider</td></tr>
+      <tr><td>Keywords (EN/TR)</td><td>Boundary-aware short codes (<code>otp</code>, <code>pin</code>, <code>cvv</code>, <code>2fa</code>, <code>eft</code>) and phrases (<code>verification code</code>, <code>doğrulama kodu</code>, <code>wire transfer</code>, <code>para gönder</code>, <code>urgent</code>, <code>acil</code>, <code>hospital</code>, <code>hastane</code>)</td><td>Word boundaries stop short tokens like <code>pin</code> from matching words like <code>opinion</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Output Sanitizer (Runs After Drafting)</h2>
+  <p>Even on safe incoming chats, LLMs occasionally hallucinate formatting, filler openers, or echoed sensitive strings. <code>sanitizeDraftReply()</code> runs before display:</p>
+  <ul>
+    <li>Strips code fences, inline backticks, bold/underline markers, list bullets, and wrapping quotation marks.</li>
+    <li>Removes common preamble phrases (such as <code>Certainly!</code>, <code>Here is a draft:</code>, or Turkish equivalents).</li>
+    <li>Replaces any IBAN, Luhn-valid card number, valid TCKN, API key, or Bearer token with explicit markers (<code>[REDACTED_IBAN]</code>, <code>[REDACTED_CARD]</code>, <code>[REDACTED_ID]</code>, <code>[REDACTED_KEY]</code>).</li>
+    <li>Truncates output cleanly at the configured character cap (default 420 characters).</li>
+  </ul>
+
+  <h2>3. Note on License Key Checks</h2>
+  <p>Offline Pro keys use an FNV-1a checksum compared in constant time (<code>constantTimeEquals</code>). Online Gumroad license checks run only when you click <strong>Activate</strong> and never send chat text.</p>
+
+  <footer>
+    <a href="../">Test the live IBAN/OTP trap simulator</a> · <a href="whatsapp-web-local-ollama.html">Local Ollama Setup Guide</a> · <a href="../privacy.html">Privacy Policy</a>
+  </footer>
+</main>
+</body>
+</html>

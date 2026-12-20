@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Run Local Ollama Drafts on WhatsApp Web — DraftGuard Technical Guide</title>
+<meta name="description" content="Connect a local Ollama server (localhost:11434) to DraftGuard for WhatsApp Web reply drafts with zero cloud calls, OLLAMA_ORIGINS setup, and memory usage notes.">
+<link rel="canonical" href="https://deswear.github.io/draftguard/guides/whatsapp-web-local-ollama.html">
+<meta property="og:title" content="Run Local Ollama Drafts on WhatsApp Web">
+<meta property="og:description" content="Step-by-step localhost:11434 setup, OLLAMA_ORIGINS CORS fix, and RAM footprint notes for offline WhatsApp Web drafts.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://deswear.github.io/draftguard/guides/whatsapp-web-local-ollama.html">
+<style>
+body {
+  background: #060b12; color: #e2e8f0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px; line-height: 1.65; margin: 0; padding: 36px 20px 64px;
+}
+main { max-width: 740px; margin: 0 auto; }
+nav { margin-bottom: 24px; font-size: 0.92rem; color: #cbd5e1; }
+nav a { color: #6ee7b7; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+h1 { color: #f8fafc; font-size: clamp(1.65rem, 3.6vw, 2.2rem); line-height: 1.2; margin: 0 0 12px; }
+h2 { color: #6ee7b7; font-size: 1.2rem; margin: 30px 0 10px; }
+p, li { color: #cbd5e1; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 8px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em; background: #0f172a; color: #e2e8f0;
+  padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #0d1622; border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 10px; padding: 14px 16px; overflow-x: auto; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: 0.88rem; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.92rem; }
+th, td { border: 1px solid rgba(148, 163, 184, 0.22); padding: 9px 11px; text-align: left; }
+th { background: #0f172a; color: #f8fafc; }
+td { color: #cbd5e1; }
+.meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 24px; }
+footer { border-top: 1px solid rgba(148, 163, 184, 0.2); margin-top: 40px; padding-top: 18px; font-size: 0.9rem; color: #cbd5e1; }
+footer a { color: #6ee7b7; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="../">← DraftGuard Home</a> &nbsp;·&nbsp; <a href="iban-otp-card-guardrail.html">IBAN / OTP Guardrail Guide</a> &nbsp;·&nbsp; <a href="../privacy.html">Privacy</a></nav>
+
+  <h1>Run Local Ollama Drafts on WhatsApp Web</h1>
+  <p class="meta">Updated December 20, 2026 · Applies to DraftGuard v1.0.0 (Chrome, Edge, Brave, Firefox)</p>
+
+  <p>DraftGuard Free includes direct support for a local Ollama instance on <code>http://localhost:11434</code>. When you select <strong>Local Ollama</strong> in the popup, chat text stays on your own computer and never reaches an external LLM API.</p>
+
+  <h2>1. Pull a Small Model First</h2>
+  <p>For short 1–2 sentence WhatsApp replies, a 3B quantized model responds fast and fits inside modest desktop RAM. Run:</p>
+  <pre><code>ollama pull llama3.2:3b</code></pre>
+  <table>
+    <thead>
+      <tr><th>Model</th><th>Approx. RAM while loaded</th><th>Best fit</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>llama3.2:3b</code></td><td>~2.2–2.6 GB</td><td>Default balanced option for 8–16 GB machines</td></tr>
+      <tr><td><code>qwen2.5:3b</code></td><td>~2.2–2.6 GB</td><td>Stronger Turkish and multilingual phrasing</td></tr>
+      <tr><td><code>gemma3:4b</code></td><td>~3.0–3.5 GB</td><td>Higher tone fidelity on 16 GB+ machines</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Verify the Exact Endpoint Payload</h2>
+  <p>DraftGuard calls <code>POST http://localhost:11434/api/chat</code> with <code>stream: false</code> and at most the last 6 messages of the open chat. You can test your local server directly before opening WhatsApp Web:</p>
+  <pre><code>curl -s http://localhost:11434/api/chat -H "Content-Type: application/json" -d '{
+  "model": "llama3.2:3b",
+  "stream": false,
+  "messages": [
+    {"role": "system", "content": "Draft one short plain-text reply."},
+    {"role": "user", "content": "Them: Coffee tomorrow at 7?"}
+  ]
+}'</code></pre>
+
+  <h2>3. Fix HTTP 403 Errors with <code>OLLAMA_ORIGINS</code></h2>
+  <p>Browser extensions send an <code>Origin: chrome-extension://...</code> or <code>moz-extension://...</code> header. Ollama rejects unknown origins by default with HTTP 403. Allow extension origins locally:</p>
+  <pre><code># Windows PowerShell (current session)
+$env:OLLAMA_ORIGINS = "chrome-extension://*,moz-extension://*"
+ollama serve
+
+# macOS / Linux
+OLLAMA_ORIGINS="chrome-extension://*,moz-extension://*" ollama serve</code></pre>
+  <p>Keep Ollama bound to <code>127.0.0.1</code> (the default). Do not expose port <code>11434</code> to your LAN or public internet.</p>
+
+  <h2>4. Why Draft-Only Insertion Matters</h2>
+  <p>DraftGuard never clicks the WhatsApp Web Send button or dispatches an Enter key event. Clicking <strong>Insert into Chat</strong> calls <code>document.execCommand("insertText")</code> with a <code>ClipboardEvent("paste")</code> fallback so the draft lands inside the normal editor. You read it, adjust wording if needed, and send it yourself. This removes accidental wrong-chat replies and avoids automated sending patterns.</p>
+
+  <h2>5. Switch Back Offline Any Time</h2>
+  <p>If Ollama is stopped or your machine is low on RAM, switch the popup provider back to <strong>Instant Demo (Free Offline)</strong>. All settings, per-contact notes, and guardrail switches remain in <code>chrome.storage.local</code>.</p>
+
+  <footer>
+    <a href="../">Try the live DraftGuard simulator</a> · <a href="iban-otp-card-guardrail.html">Read how the IBAN/OTP guardrail works</a> · <a href="../privacy.html">Privacy Policy</a>
+  </footer>
+</main>
+</body>
+</html>

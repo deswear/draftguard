@@ -5,6 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>DraftGuard — Local-First AI Reply Drafts for WhatsApp Web</title>
+<meta name="description" content="Draft-only WhatsApp Web reply helper with zero auto-send, zero telemetry, local Ollama support, and deterministic IBAN, card, TCKN, and OTP guardrails.">
+<link rel="canonical" href="https://deswear.github.io/draftguard/">
+<meta property="og:title" content="DraftGuard — Local-First AI Reply Drafts for WhatsApp Web">
+<meta property="og:description" content="Draft-only WhatsApp Web reply helper with local Ollama support and deterministic IBAN/OTP/card guardrails.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deswear.github.io/draftguard/">
+<meta property="og:image" content="https://deswear.github.io/draftguard/icon128.png">
+<link rel="alternate" type="application/rss+xml" title="DraftGuard Feed" href="rss.xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "DraftGuard for WhatsApp Web",
+  "applicationCategory": "BrowserApplication",
+  "operatingSystem": "Chrome, Edge, Brave, Firefox",
+  "url": "https://deswear.github.io/draftguard/",
+  "description": "Local-first, draft-only AI reply helper for WhatsApp Web with zero auto-send, zero telemetry, local Ollama support, and deterministic IBAN, card, TCKN, and OTP guardrails.",
+  "offers": [
+    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free Forever" },
+    { "@type": "Offer", "price": "19", "priceCurrency": "USD", "name": "Pro Lifetime" }
+  ]
+}
+</script>
 <style>
 :root {
   --bg: #060b12;
@@ -290,9 +313,24 @@ footer {
     </div>
   </section>
 
+  <section id="guides" style="margin-bottom:44px;">
+    <h2 class="sec-title">Technical Guides</h2>
+    <p class="sec-sub">Implementation notes, local Ollama setup commands, and exact guardrail rules.</p>
+    <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
+      <a class="step" href="guides/whatsapp-web-local-ollama.html" style="text-decoration:none;">
+        <strong style="color:#f8fafc;">Run Local Ollama Drafts on WhatsApp Web</strong>
+        <p style="color:#cbd5e1;font-size:0.9rem;margin-top:6px;">Model RAM estimates, <code>/api/chat</code> payload test, and <code>OLLAMA_ORIGINS</code> CORS fix.</p>
+      </a>
+      <a class="step" href="guides/iban-otp-card-guardrail.html" style="text-decoration:none;">
+        <strong style="color:#f8fafc;">How IBAN, Card &amp; OTP Blocking Works</strong>
+        <p style="color:#cbd5e1;font-size:0.9rem;margin-top:6px;">Luhn check, Turkish ID checksum, IBAN block pattern, and post-draft sanitizer details.</p>
+      </a>
+    </div>
+  </section>
+
   <footer>
     <span>DraftGuard — Independent privacy-first browser utility. Not affiliated with WhatsApp or Meta.</span>
-    <span><a href="privacy.html">Privacy Policy</a></span>
+    <span><a href="privacy.html">Privacy Policy</a> · <a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a></span>
   </footer>
 </div>
 

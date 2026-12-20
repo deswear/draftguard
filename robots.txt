@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://deswear.github.io/draftguard/sitemap.xml
