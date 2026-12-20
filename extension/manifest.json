@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DraftGuard for WhatsApp Web",
   "version": "2.0.0",
-  "description": "Open-core local-first WhatsApp Web reply workspace: Business Knowledge Base, Follow-Up Queue, Style Profile, zero auto-send, and IBAN/OTP guardrails.",
+  "description": "Reply drafts for WhatsApp Web using your saved prices and hours. You always review and click send. Your chats stay local.",
   "permissions": [
     "storage"
   ],

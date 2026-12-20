@@ -118,6 +118,7 @@ test("free-tier backup import enforces CRM cap and online license verify times o
 test("CI static audit: zero auto-send, minimal permissions, allowlisted hosts only", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, "manifest.json"), "utf8"));
   assert.equal(manifest.version, "2.0.0");
+  assert.ok(manifest.description.length <= 132, "CWS manifest description must be <= 132 chars");
   assert.deepEqual(manifest.permissions, ["storage"]);
 
   const allowedHosts = new Set([
