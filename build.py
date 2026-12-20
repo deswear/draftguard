@@ -81,7 +81,6 @@ def main() -> int:
             },
         }
     }
-    # Firefox MV3 uses background.scripts cleanly alongside service_worker fallback
     ff_manifest["background"] = {
         "scripts": [
             "core/guard.js",

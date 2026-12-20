@@ -9,26 +9,11 @@
   "use strict";
 
   const TONE_LABELS = {
-    natural: {
-      en: "Warm, concise, natural human tone (1–2 sentences).",
-      tr: "Samimi, doğal ve kısa insan tonu (1–2 cümle).",
-    },
-    short: {
-      en: "Ultra-brief direct reply (max 1 short sentence).",
-      tr: "Çok kısa ve net yanıt (en fazla 1 kısa cümle).",
-    },
-    polite: {
-      en: "Courteous, clear, respectful tone (1–2 sentences).",
-      tr: "Nazik, net ve saygılı ton (1–2 cümle).",
-    },
-    executive: {
-      en: "Crisp executive business tone with clear next step (1–2 sentences).",
-      tr: "Profesyonel, kararlı ve sonraki adımı belirten iş tonu (1–2 cümle).",
-    },
-    warm_support: {
-      en: "Helpful, reassuring customer-support tone (2 short sentences).",
-      tr: "Yardımsever ve güven veren müşteri destek tonu (2 kısa cümle).",
-    },
+    natural: "Warm, concise, natural human tone (1–2 sentences).",
+    short: "Ultra-brief direct reply (max 1 short sentence).",
+    polite: "Courteous, clear, respectful tone (1–2 sentences).",
+    executive: "Crisp executive business tone with clear next step (1–2 sentences).",
+    warm_support: "Helpful, reassuring customer-support tone (2 short sentences).",
   };
 
   const PRO_TONES = new Set(["executive", "warm_support"]);
@@ -51,7 +36,7 @@
       "You draft short WhatsApp replies for the user to review before sending.",
       "Reply strictly in plain text — no markdown, no bullets, no quotation marks, no preamble.",
       "Never invent passwords, bank details, IBANs, prices, hours, or legal promises.",
-      "Tone: " + TONE_LABELS[toneKey].en,
+      "Tone: " + TONE_LABELS[toneKey],
       "Language: write in " + replyLang + ".",
     ];
     if (styleHint && String(styleHint).trim()) {
@@ -332,15 +317,9 @@
   }
 
   return {
-    TONE_LABELS,
-    PRO_TONES,
-    PRO_PROVIDERS,
-    looksTurkish,
     buildPromptMessages,
     generateLocalDemoDraft,
     callOllama,
-    callGemini,
-    callOpenAI,
     generateDraft,
   };
 });

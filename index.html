@@ -32,15 +32,10 @@
 :root {
   --bg: #060b12;
   --surface: #0d1622;
-  --surface-2: #122031;
   --border: rgba(148, 163, 184, 0.2);
   --text: #f8fafc;
   --muted: #94a3b8;
   --emerald: #10b981;
-  --emerald-soft: rgba(16, 185, 129, 0.14);
-  --sky: #38bdf8;
-  --amber: #f59e0b;
-  --rose: #f43f5e;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
@@ -93,7 +88,6 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.1; letter-spacing: -0.
 h2.sec-title { font-size: 1.65rem; letter-spacing: -0.02em; margin-bottom: 8px; text-align: center; }
 p.sec-sub { color: var(--muted); text-align: center; max-width: 58ch; margin: 0 auto 24px; font-size: 0.96rem; }
 
-/* Interactive Live Simulator (frameless open canvas + hairlines, zero box-in-box) */
 .sim {
   background: transparent; border: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
   border-radius: 0; padding: 26px 0; margin-bottom: 56px;
@@ -137,7 +131,6 @@ p.sec-sub { color: var(--muted); text-align: center; max-width: 58ch; margin: 0 
 }
 .badge.safe { background: transparent; color: #6ee7b7; }
 .badge.danger { background: transparent; color: #fda4af; }
-.badge.warn { background: transparent; color: #fcd34d; }
 .dg-tones { display: flex; flex-wrap: wrap; gap: 14px; border-bottom: 1px solid var(--border); }
 .dg-out {
   background: transparent; border: none; border-left: 3px solid var(--emerald); border-radius: 0;
@@ -145,7 +138,6 @@ p.sec-sub { color: var(--muted); text-align: center; max-width: 58ch; margin: 0 
 }
 .dg-reason { font-size: 0.82rem; color: var(--muted); }
 
-/* Pricing (open hairline columns) */
 .pricing {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 36px;
   margin-bottom: 56px;
@@ -183,9 +175,9 @@ footer {
   <nav>
     <div class="brand"><span class="brand-dot">✓</span> DraftGuard</div>
     <div class="nav-right">
-      <a href="#demo" id="navDemo">Live Demo</a>
-      <a href="#pricing" id="navPricing">Pricing</a>
-      <a href="privacy.html" id="navPrivacy">Privacy</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#pricing">Pricing</a>
+      <a href="privacy.html">Privacy</a>
       <button type="button" class="lang-toggle" id="btnLang">EN | TR</button>
     </div>
   </nav>
@@ -194,45 +186,45 @@ footer {
     <h1 id="lblHeroTitle">Replies, ready in seconds — you always click send.</h1>
     <p id="lblHeroSub">Built for solo businesses on WhatsApp Web (clinics, tutors, repair shops, realtors, boutique sellers, freelancers). Save your real prices and hours once, tag follow-ups, and pause automatically on bank or verification-code requests. Your chats stay in your browser.</p>
     <div class="cta-row">
-      <a href="#demo" class="btn primary" id="ctaDemo">Try Interactive Demo</a>
+      <a href="#demo" class="btn primary">Try Interactive Demo</a>
       <a href="https://github.com/deswear/draftguard" class="btn sec" target="_blank" rel="noopener noreferrer">Audit MIT Source</a>
-      <a href="#pricing" class="btn sec" id="ctaBuy">Pro Lifetime — $19</a>
+      <a href="#pricing" class="btn sec">Pro Lifetime — $19</a>
     </div>
-    <p class="hero-meta" id="lblEyebrow">v2.0.0 · Chrome · Edge · Brave · Firefox · Zero cloud servers</p>
+    <p class="hero-meta">v2.0.0 · Chrome · Edge · Brave · Firefox · Zero cloud servers</p>
   </section>
 
   <section class="trust-strip">
     <div class="trust-card">
-      <strong id="t1t">Business Knowledge Base</strong>
-      <span id="t1d">Save your real prices, hours, and booking rules once locally. Matching facts ground every draft.</span>
+      <strong>Business Knowledge Base</strong>
+      <span>Save your real prices, hours, and booking rules once locally. Matching facts ground every draft.</span>
     </div>
     <div class="trust-card">
-      <strong id="t2t">Follow-Up Queue + Backup</strong>
-      <span id="t2d">1-click Quote / Follow Up / Payment tags with JSON backup so no lead slips through.</span>
+      <strong>Follow-Up Queue + Backup</strong>
+      <span>1-click Quote / Follow Up / Payment tags with JSON backup so no lead slips through.</span>
     </div>
     <div class="trust-card">
-      <strong id="t3t">IBAN / OTP / Card Guard</strong>
-      <span id="t3d">Deterministic Luhn, TCKN, IBAN, and urgent blockers run before and after drafting.</span>
+      <strong>IBAN / OTP / Card Guard</strong>
+      <span>Deterministic Luhn, TCKN, IBAN, and urgent blockers run before and after drafting.</span>
     </div>
     <div class="trust-card">
-      <strong id="t4t">100% Auditable MIT Core</strong>
-      <span id="t4d">Inspect every fetch call and run the 21-test CI network-allowlist audit on GitHub.</span>
+      <strong>100% Auditable MIT Core</strong>
+      <span>Inspect every fetch call and run the 21-test CI network-allowlist audit on GitHub.</span>
     </div>
   </section>
 
-  <section id="preview" style="margin:0 auto 48px;text-align:center;">
+  <section style="margin:0 auto 48px;text-align:center;">
     <img src="screenshot.png" alt="DraftGuard — warm daylight desk showing a client chat message with a drafted reply ready to review and send" style="width:100%;max-width:960px;height:auto;border-radius:0;border:none;border-top:1px solid var(--border);border-bottom:1px solid var(--border);display:block;margin:0 auto;">
   </section>
 
   <section id="demo">
-    <h2 class="sec-title" id="simTitle">Try DraftGuard Live</h2>
-    <p class="sec-sub" id="simSub">Click a realistic message scenario below to see how the safety gate and reply drafter behave in real time.</p>
+    <h2 class="sec-title">Try DraftGuard Live</h2>
+    <p class="sec-sub">Click a realistic message scenario below to see how the safety gate and reply drafter behave in real time.</p>
 
     <div class="sim">
       <div class="sim-controls" id="scenarioRow">
-        <button type="button" class="chip active" data-sc="casual" id="scCasual">Casual Friend</button>
-        <button type="button" class="chip" data-sc="client" id="scClient">Client Quote Request</button>
-        <button type="button" class="chip" data-sc="trap" id="scTrap">Urgent IBAN + OTP Trap</button>
+        <button type="button" class="chip active" data-sc="casual">Casual Friend</button>
+        <button type="button" class="chip" data-sc="client">Client Quote Request</button>
+        <button type="button" class="chip" data-sc="trap">Urgent IBAN + OTP Trap</button>
       </div>
       <div class="sim-grid">
         <div class="wa-mock">
@@ -266,8 +258,8 @@ footer {
   </section>
 
   <section id="pricing">
-    <h2 class="sec-title" id="priceTitle">Simple, Honest Pricing</h2>
-    <p class="sec-sub" id="priceSub">Start free with zero account required. Upgrade once for unlimited power features.</p>
+    <h2 class="sec-title">Simple, Honest Pricing</h2>
+    <p class="sec-sub">Start free with zero account required. Upgrade once for unlimited power features.</p>
     <div class="pricing">
       <div class="plan">
         <h3>Free MIT Core</h3>
@@ -282,7 +274,7 @@ footer {
         </ul>
         <a href="https://github.com/deswear/draftguard" class="btn sec" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
       </div>
-      <div class="plan pro" id="checkout-placeholder">
+      <div class="plan pro">
         <h3>Pro Lifetime</h3>
         <div class="price">$19 <small>/ one-time</small></div>
         <ul>
@@ -293,13 +285,13 @@ footer {
           <li>Direct Gemini &amp; OpenAI BYOK</li>
           <li>Pre-built signed packs + lifetime updates</li>
         </ul>
-        <a href="https://berkehan8.gumroad.com/l/tlsckc" class="btn primary" id="btnCheckout" target="_blank" rel="noopener noreferrer">Get Pro Lifetime — $19</a>
+        <a href="https://berkehan8.gumroad.com/l/tlsckc" class="btn primary" target="_blank" rel="noopener noreferrer">Get Pro Lifetime — $19</a>
       </div>
     </div>
   </section>
 
-  <section id="install">
-    <h2 class="sec-title" id="instTitle">Up and Running in 60 Seconds</h2>
+  <section>
+    <h2 class="sec-title">Up and Running in 60 Seconds</h2>
     <div class="steps" style="margin-top:20px;">
       <div class="step">
         <div class="step-num">1</div>
@@ -319,7 +311,7 @@ footer {
     </div>
   </section>
 
-  <section id="guides" style="margin-bottom:44px;">
+  <section style="margin-bottom:44px;">
     <h2 class="sec-title">Technical Guides</h2>
     <p class="sec-sub">Implementation notes, local Ollama setup commands, and exact guardrail rules.</p>
     <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
@@ -408,8 +400,8 @@ footer {
 
   const I18N = {
     en: {
-      heroTitle: "Local reply operations for WhatsApp Web — real prices, follow-up queue, zero auto-send.",
-      heroSub: "Built for solo service sellers, clinics, and freelancers. Ground replies in your own local Knowledge Base, track who still needs a quote or follow-up, and block IBAN/OTP traps before drafting. Full MIT source auditable on GitHub.",
+      heroTitle: "Replies, ready in seconds — you always click send.",
+      heroSub: "Built for solo businesses on WhatsApp Web (clinics, tutors, repair shops, realtors, boutique sellers, freelancers). Save your real prices and hours once, tag follow-ups, and pause automatically on bank or verification-code requests. Your chats stay in your browser.",
       runBtn: "Run DraftGuard",
       insertBtn: "Insert into Box",
       safeReason: "Grounded in local KB (Standard Pricing). Review before sending.",

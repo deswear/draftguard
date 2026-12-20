@@ -24,7 +24,6 @@
     let totalWords = 0;
     let emojiCount = 0;
     let greetingCount = 0;
-    let exclCount = 0;
     let formalHits = 0;
     let casualHits = 0;
 
@@ -33,7 +32,6 @@
       totalWords += words.length;
       if (EMOJI_RE.test(line)) emojiCount++;
       if (GREETING_RE.test(line)) greetingCount++;
-      if (line.includes("!")) exclCount++;
       if (FORMAL_WORD_RE.test(line)) formalHits++;
       if (CASUAL_WORD_RE.test(line)) casualHits++;
     }
@@ -53,7 +51,6 @@
       formalPref: typeof tgl.formal === "boolean" ? tgl.formal : detectedFormal,
       emojiPref: typeof tgl.emoji === "boolean" ? tgl.emoji : detectedEmoji,
       usesGreeting: detectedGreeting,
-      usesExclamation: n > 0 && exclCount / n >= 0.4,
     };
   }
 
