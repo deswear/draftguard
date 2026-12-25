@@ -22,7 +22,7 @@ hr { border: none; border-top: 1px solid rgba(148,163,184,0.2); margin: 28px 0; 
 <body>
 <main>
   <h1>DraftGuard Privacy Policy</h1>
-  <p><em>Last updated: December 20, 2026</em></p>
+  <p><em>Last updated: December 25, 2026</em></p>
 
   <h2>1. Zero Developer Servers &amp; Zero Telemetry</h2>
   <p>DraftGuard for WhatsApp Web does not operate any backend server, analytics service, advertising tracker, or error-reporting collector. The developer never receives, stores, reads, or sells your messages, contacts, API keys, or usage behavior.</p>
@@ -32,9 +32,9 @@ hr { border: none; border-top: 1px solid rgba(148,163,184,0.2); margin: 28px 0; 
 
   <h2>3. External Requests (Only When You Choose)</h2>
   <ul>
-    <li><strong>Instant Demo mode:</strong> 100% offline. No network requests leave your browser.</li>
-    <li><strong>Local Ollama mode:</strong> Requests go only to your own local endpoint (default <code>http://localhost:11434</code>).</li>
-    <li><strong>Bring-Your-Own-Key (Gemini / OpenAI):</strong> Only when you explicitly click <em>Generate Draft</em>, the last few messages of the currently open chat are sent directly from your browser to the provider endpoint you selected, using your own API key.</li>
+    <li><strong>Instant Demo mode:</strong> Draft generation is offline; chat data is not sent to an AI provider.</li>
+    <li><strong>Local Ollama mode:</strong> Draft prompts are sent to your configured Ollama endpoint (default <code>http://localhost:11434</code>). Chat data stays on your device when Ollama runs on that device.</li>
+    <li><strong>Bring-Your-Own-Key (Gemini / OpenAI):</strong> When you choose a cloud provider and generate a draft, the prompt is sent directly from your browser to that provider using your API key. It includes up to six recent messages from the open chat, the contact display name, and any included contact notes, relevant saved business facts or style guidance. DraftGuard does not route the prompt through a developer-operated server. The selected provider’s privacy and data-processing terms apply to the request.</li>
     <li><strong>Optional Pro License Activation:</strong> Only when you enter a Gumroad license key and click <em>Activate</em>, that license key is checked against <code>https://api.gumroad.com/v2/licenses/verify</code>. No WhatsApp messages are ever sent during activation.</li>
   </ul>
 
@@ -43,7 +43,7 @@ hr { border: none; border-top: 1px solid rgba(148,163,184,0.2); margin: 28px 0; 
 
   <hr>
   <h2>Türkçe Özet</h2>
-  <p>DraftGuard hiçbir geliştirici sunucusuna, analitik aracına veya reklam izleyicisine veri göndermez. Tüm ayarlar, kişi notları ve isteğe bağlı API anahtarları yalnızca tarayıcının yerel depolamasında saklanır. <em>Demo</em> ve <em>Yerel Ollama</em> modlarında sohbetler cihazından hiç çıkmaz. Otomatik mesaj gönderimi yoktur.</p>
+  <p>DraftGuard hiçbir geliştirici sunucusuna, analitik aracına veya reklam izleyicisine veri göndermez. Tüm ayarlar, kişi notları ve isteğe bağlı API anahtarları yalnızca tarayıcının yerel depolamasında saklanır. <em>Demo</em> modunda taslak çevrimdışı hazırlanır. Ollama kendi cihazında çalışıyorsa sohbet verisi cihazında kalır. Gemini veya OpenAI seçip taslak oluşturduğunda son altı mesaja kadar sohbet içeriği, kişinin görünen adı ve varsa ilgili kişi notları, işletme bilgileri ve üslup yönergeleri doğrudan seçtiğin sağlayıcıya iletilir. Gönderilen veriler sağlayıcının veri işleme koşullarına tabidir. Otomatik mesaj gönderimi yoktur.</p>
 
   <p style="margin-top:28px;"><a href="index.html">← Back to DraftGuard</a></p>
 </main>

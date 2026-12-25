@@ -19,11 +19,11 @@ Open-core, local-first WhatsApp Web reply workspace for solo service sellers, cl
 - **Chrome / Edge / Brave (unpacked):** Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `extension/`.
 - **Firefox (temporary):** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `extension/manifest.json`.
 - **First draft:** Open WhatsApp Web, click the DraftGuard panel, keep **Demo** (offline) or connect local **Ollama** (`http://localhost:11434`), open any safe chat, and click generate. You review and click Send.
-- **Store status:** Firefox AMO v2.0.0 pending review; Chrome Web Store pending manual upload.
+- **Store status:** Chrome Web Store v2.0.0 is published; Firefox AMO availability may vary.
 
 ## Limits & Security Model
 - **Guardrails reduce accidental leaks; they are not a guarantee.** Regex and checksum checks catch formatted cards, TCKN, ISO 7064 IBANs, contextual OTP digits, and common API/Bearer tokens, but unusual phrasing or obfuscated values can bypass them.
-- **Data flow depends on engine choice.** Only local **Ollama** (and offline Demo) keeps message text 100% on-device. BYOK **Gemini** and **OpenAI** send chat snippets directly from your browser to Google or OpenAI APIs.
+- **Data flow depends on engine choice.** Offline Demo and Ollama running on your own device keep draft-generation data on-device. When you choose **Gemini** or **OpenAI** and generate a draft, the browser sends a prompt containing up to six recent messages, the contact display name, and any included contact notes, business facts or style guidance directly to the selected provider. Provider privacy and data-processing terms apply.
 - **Keyword matching, not semantic search.** The Knowledge Base uses deterministic EN/TR keyword matching, not embeddings or vector retrieval.
 - **WhatsApp Web DOM fragility.** Meta can change WhatsApp Web selectors without notice. If a selector breaks, DraftGuard fails safe and never presses Send.
 - **Human-in-the-loop only.** Zero auto-send, zero background automation, zero analytics.
