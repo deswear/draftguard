@@ -16,11 +16,6 @@
       blockEsc: "Block IBAN / OTP / card / urgent triggers",
       save: "Save Settings",
       saved: "Settings saved locally.",
-      proTitle: "Pro License",
-      activate: "Activate",
-      proActive: "Pro unlocked — BYOK, unlimited KB/Queue & Style active.",
-      proInvalid: "Invalid license key format or checksum.",
-      proCleared: "License cleared (Free tier).",
       kbTitle: "Business Knowledge Base",
       kbHint: "Paste prices, hours, address, or booking rules once. Matching snippets ground your drafts accurately.",
       kbSaved: "Snippet saved locally.",
@@ -34,7 +29,7 @@
       exported: "Backup JSON generated below — copy to save safely.",
       imported: "Backup restored locally.",
       importErr: "Invalid backup JSON.",
-      styleTitle: "Style Profile (Pro)",
+      styleTitle: "Style Profile",
       styleHint: "Paste 3–10 of your own sent replies (one per line). No DOM scraping.",
       styleSaved: (p) => `Saved: ${p.sampleCount} samples, ~${p.avgWords} words/reply.`,
     },
@@ -52,11 +47,6 @@
       blockEsc: "IBAN / OTP / kart / acil mesajları engelle",
       save: "Ayarları Kaydet",
       saved: "Ayarlar yerele kaydedildi.",
-      proTitle: "Pro Lisans",
-      activate: "Etkinleştir",
-      proActive: "Pro aktif — BYOK, sınırsız Bilgi/Takip ve Stil açık.",
-      proInvalid: "Lisans anahtarı biçimi veya doğrulama kodu geçersiz.",
-      proCleared: "Lisans kaldırıldı (Ücretsiz paket).",
       kbTitle: "İş Bilgi Bankası",
       kbHint: "Fiyat, çalışma saati, adres veya randevu kurallarını bir kez ekle; eşleşen bilgi taslağa otomatik eklenir.",
       kbSaved: "Bilgi kartı yerele kaydedildi.",
@@ -70,7 +60,7 @@
       exported: "Yedek JSON aşağıda hazır — kopyalayıp güvenle sakla.",
       imported: "Yedek yerele geri yüklendi.",
       importErr: "Geçersiz yedek JSON formatı.",
-      styleTitle: "Stil Profili (Pro)",
+      styleTitle: "Stil Profili",
       styleHint: "Kendi gönderdiğin 3–10 mesajı satır satır yapıştır. Kırılgan DOM tarama yok.",
       styleSaved: (p) => `Kaydedildi: ${p.sampleCount} örnek, ort. ${p.avgWords} kelime.`,
     },
@@ -111,8 +101,6 @@
     $("lblSkipGroups").textContent = tr.skipGroups;
     $("lblBlockEsc").textContent = tr.blockEsc;
     $("btnSave").textContent = tr.save;
-    $("lblProTitle").textContent = tr.proTitle;
-    $("btnActivate").textContent = tr.activate;
     $("lblKbTitle").textContent = tr.kbTitle;
     $("lblKbHint").textContent = tr.kbHint;
     $("lblCrmTitle").textContent = tr.crmTitle;
@@ -222,11 +210,6 @@
     $("chkSkipGroups").checked = s.skipGroups !== false;
     $("chkBlockEsc").checked = s.blockEscalations !== false;
 
-    const pill = $("proPill");
-    pill.textContent = s.proUnlocked ? "PRO" : "FREE";
-    pill.className = "pill " + (s.proUnlocked ? "pro" : "free");
-    $("proStatus").textContent = s.proUnlocked ? I18N[lang].proActive : "";
-
     if (s.styleProfile) {
       $("txtStyleSamples").value = s.styleProfile.samplesText || "";
       $("chkStyleShort").checked = Boolean(s.styleProfile.shortPref);
@@ -280,17 +263,6 @@
       $("inpApiKey").value = "";
       applySettingsToForm(res.settings);
       $("saveStatus").textContent = I18N[lang].saved;
-    }
-  });
-
-  $("btnActivate").addEventListener("click", async () => {
-    const licenseKey = $("inpLicense").value.trim();
-    const res = await sendMsg({ type: "dg_activate_license", licenseKey });
-    if (res && res.ok && res.settings) {
-      applySettingsToForm(res.settings);
-      $("proStatus").textContent = res.proUnlocked ? I18N[lang].proActive : I18N[lang].proCleared;
-    } else {
-      $("proStatus").textContent = I18N[lang].proInvalid;
     }
   });
 

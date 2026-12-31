@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import vm from "node:vm";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -96,28 +97,36 @@ test("style.analyzeStyleSamples ignores trivial replies and builds deterministic
   assert.ok(hint.includes("Do not use emojis"));
 });
 
-test("free-tier backup import enforces CRM cap and online license verify times out cleanly", () => {
-  const bgSrc = fs.readFileSync(path.join(EXT_DIR, "background.js"), "utf8");
-  assert.ok(bgSrc.includes("new AbortController()"), "Expected AbortController timeout in background.js");
-  assert.ok(bgSrc.includes("FREE_CRM_LIMIT"), "Expected FREE_CRM_LIMIT enforcement on free backup import");
-
-  let leads = {};
-  leads = crm.upsertLead(leads, "A", "needs_quote", "", "2026-12-01T10:00:00Z").leads;
-  leads = crm.upsertLead(leads, "B", "follow_up", "", "2026-12-02T10:00:00Z").leads;
-  leads = crm.upsertLead(leads, "C", "waiting_payment", "", "2026-12-03T10:00:00Z").leads;
-  leads = crm.upsertLead(leads, "D", "needs_quote", "", "2026-12-04T10:00:00Z").leads;
-  const capped = Object.fromEntries(
-    Object.entries(leads)
-      .sort((a, b) => String(b[1].updatedAt).localeCompare(String(a[1].updatedAt)))
-      .slice(0, crm.FREE_CRM_LIMIT)
-  );
-  assert.equal(Object.keys(capped).length, 3);
-  assert.ok(!capped.a, "Oldest lead should be dropped under Free cap");
+test("every feature is free, also for installs that stored proUnlocked: false", async () => {
+  let store = { dgSettings: { proUnlocked: false, licenseKey: "" } };
+  let listener;
+  const ctx = vm.createContext({
+    chrome: {
+      storage: { local: { get: (_k, cb) => cb(store), set: (o, cb) => { store = { ...store, ...o }; cb(); } } },
+      runtime: { onMessage: { addListener: (fn) => { listener = fn; } } },
+    },
+  });
+  ctx.globalThis = ctx;
+  for (const f of ["core/guard.js", "core/kb.js", "core/crm.js", "core/style.js", "core/providers.js", "background.js"]) {
+    vm.runInContext(fs.readFileSync(path.join(EXT_DIR, f), "utf8"), ctx);
+  }
+  const send = (msg) => new Promise((resolve) => listener(msg, null, resolve));
+  for (let i = 0; i < 5; i++) {
+    const kb = await send({ type: "dg_kb_save", snippet: { id: "s" + i, title: "T" + i, keywords: "k" + i, content: "c" + i } });
+    assert.equal(kb.ok, true, kb.error);
+    const lead = await send({ type: "dg_crm_set", contactName: "Contact " + i, status: "follow_up" });
+    assert.equal(lead.ok, true, lead.error);
+    const note = await send({ type: "dg_save_contact_note", contactName: "Contact " + i, note: "n" });
+    assert.equal(note.ok, true, note.error);
+  }
+  const res = await send({ type: "dg_get_settings" });
+  assert.equal(res.settings.kbSnippets.length, 5);
+  assert.equal(res.settings.proUnlocked, true);
 });
 
 test("CI static audit: zero auto-send, minimal permissions, allowlisted hosts only", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, "manifest.json"), "utf8"));
-  assert.equal(manifest.version, "2.0.0");
+  assert.equal(manifest.version, "2.1.0");
   assert.ok(manifest.description.length <= 132, "CWS manifest description must be <= 132 chars");
   assert.deepEqual(manifest.permissions, ["storage"]);
 
@@ -127,7 +136,6 @@ test("CI static audit: zero auto-send, minimal permissions, allowlisted hosts on
     "127.0.0.1",
     "generativelanguage.googleapis.com",
     "api.openai.com",
-    "api.gumroad.com",
   ]);
   for (const hp of manifest.host_permissions) {
     assert.ok(!hp.includes("<all_urls>"), "Forbidden <all_urls>");
