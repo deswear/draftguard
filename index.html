@@ -23,8 +23,7 @@
   "url": "https://deswear.github.io/draftguard/",
   "description": "Local-first, draft-only AI reply helper for WhatsApp Web with zero auto-send, zero telemetry, local Ollama support, and deterministic IBAN, card, TCKN, and OTP guardrails.",
   "offers": [
-    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free Forever" },
-    { "@type": "Offer", "price": "19", "priceCurrency": "USD", "name": "Pro Lifetime" }
+    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" }
   ]
 }
 </script>
@@ -196,7 +195,7 @@ footer {
     <div class="cta-row">
       <a href="#demo" class="btn primary" id="ctaDemo">Try Interactive Demo</a>
       <a href="https://github.com/deswear/draftguard" class="btn sec" target="_blank" rel="noopener noreferrer">Audit MIT Source</a>
-      <a href="#pricing" class="btn sec" id="ctaBuy">Pro Lifetime — $19</a>
+      <a href="#pricing" class="btn sec" id="ctaBuy">Everything is free</a>
     </div>
     <p class="hero-meta" id="lblEyebrow">v2.0.0 · Chrome · Edge · Brave · Firefox · No developer servers</p>
   </section>
@@ -266,34 +265,27 @@ footer {
   </section>
 
   <section id="pricing">
-    <h2 class="sec-title" id="priceTitle">Simple, Honest Pricing</h2>
-    <p class="sec-sub" id="priceSub">Start free with zero account required. Upgrade once for unlimited power features.</p>
+    <h2 class="sec-title" id="priceTitle">Everything Is Free</h2>
+    <p class="sec-sub" id="priceSub">No account, no payment and no paid plan.</p>
     <div class="pricing">
       <div class="plan">
-        <h3>Free MIT Core</h3>
+        <h3>What you get</h3>
         <div class="price">$0 <small>/ open source</small></div>
         <ul>
-          <li>Full MIT source on GitHub + 21-test CI audit</li>
-          <li>Offline Demo &amp; local Ollama</li>
-          <li>3 Business Knowledge Base snippets</li>
-          <li>3 active Follow-Up Queue chats + JSON backup</li>
+          <li>Unlimited Business Knowledge Base snippets</li>
+          <li>Unlimited Follow-Up Queue chats + JSON backup</li>
+          <li>Style Profile from your own sample replies</li>
+          <li>Offline Demo, local Ollama, or Gemini / OpenAI with your own key</li>
           <li>Full IBAN, Luhn card, TCKN &amp; OTP guardrails</li>
           <li>Zero auto-send &amp; zero telemetry</li>
         </ul>
         <a href="https://github.com/deswear/draftguard" class="btn sec" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
       </div>
-      <div class="plan pro" id="checkout-placeholder">
-        <h3>Pro Lifetime</h3>
-        <div class="price">$19 <small>/ one-time</small></div>
-        <ul>
-          <li>Everything in Free MIT Core</li>
-          <li>Unlimited Business Knowledge Base snippets</li>
-          <li>Unlimited Follow-Up Queue CRM tags</li>
-          <li>Sample-based Style Profile (no DOM scraping)</li>
-          <li>Direct Gemini &amp; OpenAI BYOK</li>
-          <li>Pre-built signed packs + lifetime updates</li>
-        </ul>
-        <a href="https://berkehan8.gumroad.com/l/tlsckc" class="btn primary" id="btnCheckout" target="_blank" rel="noopener noreferrer">Get Pro Lifetime — $19</a>
+      <div class="plan">
+        <h3>Using version 2.0.x from a store?</h3>
+        <p>It still shows some features as Pro until version 2.1 passes store review. This free code opens all of them now:</p>
+        <p><code>DGPRO-FREE-PASS-VGJ5</code></p>
+        <p>Open the DraftGuard popup, paste it into the license box and press Activate. It works offline.</p>
       </div>
     </div>
   </section>
@@ -309,7 +301,7 @@ footer {
       <div class="step">
         <div class="step-num">2</div>
         <strong>Pick Your Engine</strong>
-        <p style="color:var(--muted);font-size:0.88rem;margin-top:4px;">Use Offline Demo or Ollama on your own device. If you choose Gemini or OpenAI (Pro), your draft prompt includes up to six recent messages, the contact display name and any relevant notes or style guidance, sent directly to that provider.</p>
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:4px;">Use Offline Demo or Ollama on your own device. If you choose Gemini or OpenAI, your draft prompt includes up to six recent messages, the contact display name and any relevant notes or style guidance, sent directly to that provider.</p>
       </div>
       <div class="step">
         <div class="step-num">3</div>

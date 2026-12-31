@@ -21,14 +21,11 @@ const DEFAULT_SETTINGS = {
   kbSnippets: [],
   crmLeads: {},
   styleProfile: null,
-  licenseKey: "",
-  proUnlocked: false,
+  proUnlocked: true,
   maxDraftChars: 420,
 };
 
 const FREE_CONTACT_NOTE_LIMIT = 3;
-const GUMROAD_LICENSE_ENDPOINT = "https://api.gumroad.com/v2/licenses/verify";
-const GUMROAD_PRODUCT_ID = "hSUgsy_-GzGGI-I45KC_Tg==";
 
 function storageGet(keys) {
   return new Promise((resolve) => {
@@ -51,6 +48,7 @@ async function getSettings() {
     kbSnippets: Array.isArray(raw && raw.kbSnippets) ? raw.kbSnippets : [],
     crmLeads: raw && typeof raw.crmLeads === "object" && raw.crmLeads ? raw.crmLeads : {},
     styleProfile: raw && typeof raw.styleProfile === "object" && raw.styleProfile ? raw.styleProfile : null,
+    proUnlocked: true, // every feature is free; older installs may have false stored
   });
 }
 
@@ -103,34 +101,6 @@ function sanitizeSettingsPatch(patch, current) {
   return next;
 }
 
-async function verifyLicenseOnlineIfConfigured(key) {
-  if (!GUMROAD_LICENSE_ENDPOINT || !GUMROAD_PRODUCT_ID) return null;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
-  try {
-    const body = new URLSearchParams({
-      product_id: GUMROAD_PRODUCT_ID,
-      license_key: String(key || "").trim(),
-      increment_uses_count: "false",
-    });
-    const res = await fetch(GUMROAD_LICENSE_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: body.toString(),
-      signal: ctrl.signal,
-    });
-    if (!res.ok) return false;
-    const data = await res.json();
-    if (!data || data.success !== true) return false;
-    if (data.purchase && (data.purchase.refunded || data.purchase.chargebacked)) return false;
-    return true;
-  } catch (_err) {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 function publicSettingsView(settings) {
   const pendingQueue = globalThis.DraftGuardCRM.getPendingQueue(settings.crmLeads);
   return {
@@ -152,7 +122,6 @@ function publicSettingsView(settings) {
     crmLeads: settings.crmLeads || {},
     styleProfile: settings.styleProfile || null,
     proUnlocked: Boolean(settings.proUnlocked),
-    licenseMasked: settings.licenseKey ? settings.licenseKey.slice(0, 10) + "…" : "",
     freeNoteLimit: FREE_CONTACT_NOTE_LIMIT,
     freeKbLimit: globalThis.DraftGuardKB.FREE_KB_LIMIT,
     freeCrmLimit: globalThis.DraftGuardCRM.FREE_CRM_LIMIT,
@@ -296,27 +265,6 @@ async function handleMessage(msg) {
     });
     await storageSet({ dgSettings: next });
     return { ok: true, settings: publicSettingsView(next) };
-  }
-
-  if (msg.type === "dg_activate_license") {
-    const settings = await getSettings();
-    const rawKey = String(msg.licenseKey || "").trim().toUpperCase();
-    if (!rawKey) {
-      const next = Object.assign({}, settings, { licenseKey: "", proUnlocked: false });
-      await storageSet({ dgSettings: next });
-      return { ok: true, proUnlocked: false, settings: publicSettingsView(next) };
-    }
-    let valid = globalThis.DraftGuardCore.verifyOfflineLicenseKey(rawKey);
-    if (!valid) {
-      const online = await verifyLicenseOnlineIfConfigured(rawKey);
-      valid = online === true;
-    }
-    if (!valid) {
-      return { ok: false, error: "invalid_license" };
-    }
-    const next = Object.assign({}, settings, { licenseKey: rawKey, proUnlocked: true });
-    await storageSet({ dgSettings: next });
-    return { ok: true, proUnlocked: true, settings: publicSettingsView(next) };
   }
 
   if (msg.type === "dg_generate_draft") {

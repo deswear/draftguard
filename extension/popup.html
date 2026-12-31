@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DraftGuard v2.0</title>
+<title>DraftGuard v2.1</title>
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="brand">
       <img src="icons/icon48.png" alt="DraftGuard" width="24" height="24">
       <div>
-        <h1>DraftGuard v2.0</h1>
+        <h1>DraftGuard v2.1</h1>
         <span class="sub" id="lblSubtitle">Local WhatsApp Web Workspace</span>
       </div>
     </div>
@@ -35,8 +35,8 @@
         <select id="selProvider">
           <option value="local_demo">Instant Demo (Free Offline)</option>
           <option value="ollama">Local Ollama (Free Offline)</option>
-          <option value="gemini">Gemini BYOK (Pro)</option>
-          <option value="openai">OpenAI BYOK (Pro)</option>
+          <option value="gemini">Gemini BYOK</option>
+          <option value="openai">OpenAI BYOK</option>
         </select>
       </label>
 
@@ -72,8 +72,8 @@
           <option value="natural">Natural</option>
           <option value="short">Short</option>
           <option value="polite">Polite</option>
-          <option value="executive">Executive (Pro)</option>
-          <option value="warm_support">Warm Support (Pro)</option>
+          <option value="executive">Executive</option>
+          <option value="warm_support">Warm Support</option>
         </select>
       </label>
 
@@ -90,18 +90,6 @@
 
       <button type="button" id="btnSave" class="btn primary">Save Settings</button>
       <div id="saveStatus" class="status"></div>
-
-      <section class="pro-box">
-        <div class="pro-head">
-          <strong id="lblProTitle">Pro License</strong>
-          <span id="proPill" class="pill free">FREE</span>
-        </div>
-        <div class="pro-row">
-          <input id="inpLicense" type="text" placeholder="License key (Gumroad or DGPRO-…)">
-          <button type="button" id="btnActivate" class="btn sec">Activate</button>
-        </div>
-        <div id="proStatus" class="status"></div>
-      </section>
     </section>
 
     <!-- TAB 2: BUSINESS KNOWLEDGE BASE -->
@@ -149,7 +137,7 @@
     <!-- TAB 4: SAMPLE-BASED STYLE PROFILE -->
     <section class="pane hidden" id="pane-style">
       <div class="pane-head">
-        <strong id="lblStyleTitle">Style Profile (Pro)</strong>
+        <strong id="lblStyleTitle">Style Profile</strong>
         <span id="styleBadge" class="pill free">READY</span>
       </div>
       <p class="hint" id="lblStyleHint">Paste 3–10 of your own sent replies (one per line). No DOM scraping.</p>

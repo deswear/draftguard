@@ -2,15 +2,15 @@
 
 ![DraftGuard for WhatsApp Web](screenshot.png)
 
-Open-core, local-first WhatsApp Web reply workspace for solo service sellers, clinics, and freelancers. Built with zero backend servers, zero auto-send, zero telemetry, and full MIT-auditable code.
+Free, local-first WhatsApp Web reply workspace for solo service sellers, clinics, and freelancers. Built with zero backend servers, zero auto-send, zero telemetry, and full MIT-auditable code.
 
 - **Live Simulator & Product Page:** https://deswear.github.io/draftguard/
 - **Privacy Policy:** https://deswear.github.io/draftguard/privacy.html
-- **Optional Pro Lifetime ($19 one-time):** https://berkehan8.gumroad.com/l/tlsckc
+- **Everything is free.** Store version 2.0.x still shows some features as Pro until 2.1 passes review; paste `DGPRO-FREE-PASS-VGJ5` into its license box to open them now.
 
 ## What v2.0 Includes
-- **Local Business Knowledge Base (`extension/core/kb.js`):** Save prices, hours, address, and booking rules locally; deterministic EN/TR keyword matches ground drafts directly (Free: 3, Pro: unlimited).
-- **Follow-Up Queue CRM + JSON Backup (`extension/core/crm.js`):** 1-click `Quote`, `Follow Up`, `Payment`, and `Done` tags with local export/restore (Free: 3, Pro: unlimited; Free imports cap to the 3 most recently updated leads).
+- **Local Business Knowledge Base (`extension/core/kb.js`):** Save prices, hours, address, and booking rules locally; deterministic EN/TR keyword matches ground drafts directly.
+- **Follow-Up Queue CRM + JSON Backup (`extension/core/crm.js`):** 1-click `Quote`, `Follow Up`, `Payment`, and `Done` tags with local export/restore.
 - **Sample-Based Style Profile (`extension/core/style.js`):** Analyze 3–10 pasted sent replies plus short/formal/emoji toggles (no DOM scraping).
 - **Deterministic Guardrails (`extension/core/guard.js`):** Input/output Luhn card, Turkish ID (TCKN) checksum, ISO 7064 IBAN mod-97 checksum, API key, Bearer token, contextual OTP digit redaction, and EN/TR urgent keyword blockers.
 - **CI Network-Allowlist Audit (`tests/v2_workflow.test.mjs`):** Fails if any unexpected host URL, `<all_urls>`, or auto-send code appears.
@@ -28,7 +28,7 @@ Open-core, local-first WhatsApp Web reply workspace for solo service sellers, cl
 - **Keyword matching, not semantic search.** The Knowledge Base uses deterministic EN/TR keyword matching, not embeddings or vector retrieval.
 - **WhatsApp Web DOM fragility.** Meta can change WhatsApp Web selectors without notice. If a selector breaks, DraftGuard fails safe and never presses Send.
 - **Human-in-the-loop only.** Zero auto-send, zero background automation, zero analytics.
-- **Honor-system open-core licensing.** The MIT code is fully auditable. Optional Gumroad Pro license checks (`api.gumroad.com/v2/licenses/verify`) time out cleanly after 8 seconds when offline and do not phone home after activation.
+- **No license checks.** Since version 2.1 every feature is open and the extension never contacts a license server.
 
 ## Verify & Build Locally
 ```bash
