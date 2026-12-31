@@ -19,6 +19,7 @@ Open-core, local-first WhatsApp Web reply workspace for solo service sellers, cl
 - **Chrome / Edge / Brave (unpacked):** Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `extension/`.
 - **Firefox (temporary):** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `extension/manifest.json`.
 - **First draft:** Open WhatsApp Web, click the DraftGuard panel, keep **Demo** (offline) or connect local **Ollama** (`http://localhost:11434`), open any safe chat, and click generate. You review and click Send.
+- **Using Ollama:** Ollama rejects browser extensions with HTTP 403 until you allow them. Quit Ollama, set `OLLAMA_ORIGINS` to `chrome-extension://*,moz-extension://*`, and start it again with `ollama serve`. Commands for Windows, macOS and Linux are in the [local Ollama guide](https://deswear.github.io/draftguard/guides/whatsapp-web-local-ollama.html).
 - **Store status:** Chrome Web Store v2.0.0 is published; Firefox AMO availability may vary.
 
 ## Limits & Security Model
