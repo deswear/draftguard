@@ -72,6 +72,7 @@ footer a { color: #6ee7b7; }
       <tr><td>Turkish ID (TCKN)</td><td>11 digits starting non-zero, passing 10th and 11th checksum digits</td><td>Prevents flagging arbitrary 11-digit phone or invoice numbers</td></tr>
       <tr><td>API keys / tokens</td><td>Known prefixes (<code>AIza...</code>, <code>sk-...</code>, <code>ghp_...</code>, <code>Bearer ...</code>)</td><td>Stops credentials copied into chat from being echoed to another provider</td></tr>
       <tr><td>Keywords (EN/TR)</td><td>Boundary-aware short codes (<code>otp</code>, <code>pin</code>, <code>cvv</code>, <code>2fa</code>, <code>eft</code>) and phrases (<code>verification code</code>, <code>doğrulama kodu</code>, <code>wire transfer</code>, <code>para gönder</code>, <code>urgent</code>, <code>acil</code>, <code>hospital</code>, <code>hastane</code>)</td><td>Word boundaries stop short tokens like <code>pin</code> from matching words like <code>opinion</code></td></tr>
+      <tr><td>Refunds and complaints (EN/TR)</td><td>Word patterns such as <code>I want a refund</code>, <code>still haven't received</code>, <code>iade etmek istiyorum</code>, <code>hala gelmedi</code>; policy questions like <code>what is your refund policy</code> are allowed</td><td>These need the person, not a draft. It is a word list: a customer who is upset without using such words can still get a draft</td></tr>
     </tbody>
   </table>
 

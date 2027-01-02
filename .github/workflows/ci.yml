@@ -21,6 +21,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Run unit tests and static network-allowlist audit
-        run: node --test tests/guard.test.mjs tests/providers.test.mjs tests/v2_workflow.test.mjs
+        run: node --test tests/guard.test.mjs tests/providers.test.mjs tests/v2_workflow.test.mjs tests/upset.test.mjs
       - name: Build and verify Chrome & Firefox extension archives
         run: python3 build.py

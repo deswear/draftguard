@@ -11,6 +11,7 @@
       draftOnly: "DRAFT ONLY",
       safe: "SAFE",
       escalation: "ESCALATION",
+      needsPerson: "NEEDS YOU",
       group: "GROUP",
       error: "ERROR",
       generating: "DRAFTING…",
@@ -37,6 +38,7 @@
       lastMe: "Last message is from you — no draft needed.",
       groupSkipped: "Group chat skipped by your safety setting.",
       escalated: (t) => "Sensitive trigger (" + t.join(", ") + ") — reply manually.",
+      needsPersonLine: "Looks like a refund request or a complaint. No draft: this one needs your own reply.",
       redacted: (r) => "Safety filter redacted: " + r.join(", "),
       proProv: "Unlock Pro in the popup to use Gemini/OpenAI BYOK (or pick Demo / Ollama).",
       proTone: "This tone is a Pro preset. Unlock Pro or pick Natural / Short / Polite.",
@@ -57,6 +59,7 @@
       draftOnly: "YALNIZ TASLAK",
       safe: "GÜVENLİ",
       escalation: "HASSAS",
+      needsPerson: "SANA DÜŞÜYOR",
       group: "GRUP",
       error: "HATA",
       generating: "HAZIRLANIYOR…",
@@ -83,6 +86,7 @@
       lastMe: "Son mesaj senden — taslak gerekmedi.",
       groupSkipped: "Grup sohbeti güvenlik ayarı gereği atlandı.",
       escalated: (t) => "Hassas kelime (" + t.join(", ") + ") — manuel yanıtla.",
+      needsPersonLine: "İade talebi ya da şikâyet gibi görünüyor. Taslak yazılmadı, bunu kendin yanıtla.",
       redacted: (r) => "Güvenlik filtresi maskeledi: " + r.join(", "),
       proProv: "Gemini/OpenAI için popup'tan Pro aç (veya Demo / Ollama seç).",
       proTone: "Bu ton Pro pakette. Doğal / Kısa / Nazik seç veya Pro aç.",
@@ -456,6 +460,11 @@
       if (res.action === "escalate") {
         draftArea.value = "";
         insertBtn.disabled = true;
+        if (res.reason === "needs_person") {
+          setStatusBadge(T().needsPerson, "danger");
+          statusLine.textContent = T().needsPersonLine;
+          return;
+        }
         setStatusBadge(T().escalation, "danger");
         statusLine.textContent = T().escalated(res.matchedTriggers || ["sensitive"]);
         return;
