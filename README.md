@@ -12,7 +12,7 @@ Free, local-first WhatsApp Web reply workspace for solo service sellers, clinics
 - **Local Business Knowledge Base (`extension/core/kb.js`):** Save prices, hours, address, and booking rules locally; deterministic EN/TR keyword matches ground drafts directly.
 - **Follow-Up Queue CRM + JSON Backup (`extension/core/crm.js`):** 1-click `Quote`, `Follow Up`, `Payment`, and `Done` tags with local export/restore.
 - **Sample-Based Style Profile (`extension/core/style.js`):** Analyze 3–10 pasted sent replies plus short/formal/emoji toggles (no DOM scraping).
-- **Deterministic Guardrails (`extension/core/guard.js`):** Input/output Luhn card, Turkish ID (TCKN) checksum, ISO 7064 IBAN mod-97 checksum, API key, Bearer token, contextual OTP digit redaction, and EN/TR urgent keyword blockers.
+- **Deterministic Guardrails (`extension/core/guard.js`):** Input/output Luhn card, Turkish ID (TCKN) checksum, ISO 7064 IBAN mod-97 checksum, API key, Bearer token, contextual OTP digit redaction, and EN/TR urgent keyword blockers. Refund requests and complaints (EN/TR) get no draft either: the panel says the message needs your own reply. This is a word list, so a customer who is upset but uses none of the usual words can still get a draft.
 - **CI Network-Allowlist Audit (`tests/v2_workflow.test.mjs`):** Fails if any unexpected host URL, `<all_urls>`, or auto-send code appears.
 
 ## Quick Start (2-Minute First Draft)
@@ -32,7 +32,7 @@ Free, local-first WhatsApp Web reply workspace for solo service sellers, clinics
 
 ## Verify & Build Locally
 ```bash
-node --test tests/guard.test.mjs tests/providers.test.mjs tests/v2_workflow.test.mjs
+node --test tests/guard.test.mjs tests/providers.test.mjs tests/v2_workflow.test.mjs tests/upset.test.mjs
 python3 build.py
 ```
 

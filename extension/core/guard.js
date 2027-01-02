@@ -80,6 +80,95 @@
   const BEARER_REGEX = /\bBearer\s+[A-Za-z0-9\-._~+/]+=*\b/gi;
   const OTP_CONTEXT_REGEX = /(\b(?:otp|one[- ]time password|verification code|2fa|passcode|pin code|doğrulama kod[a-zçğıöşü]*|dogrulama kod[a-zçğıöşü]*|onay kod[a-zçğıöşü]*|tek kullanımlık|tek kullanimlik)\b[^\n\d]{0,18})(\d{4,8})\b/gi;
 
+  // Refund requests and upset customers go to the person. These patterns run on
+  // foldText() output: lower case, plain a-z letters, no apostrophes or punctuation.
+  // Ordinary questions are removed first, so "what is your refund policy" stays draftable
+  // while "what is your refund policy, I want a refund" does not.
+  const ORDINARY_PHRASES = [
+    /\brefund (?:policy|policies|period|window|terms|conditions|rules)\b/g,
+    /\b(?:do|does|can) (?:you|your \w+|the \w+) (?:offer|give|accept|provide|do|have) (?:(?:a|any|full|partial) )*(?:refunds?|money back)\b/g,
+    /\bhow (?:many days|long)(?: \w+){0,7} refunds?\b/g,
+    /\bmoney back guarantee\b/g,
+    /\bhow (?:do|does) (?:a |your )?refunds? work\b/g,
+    /\b(?:no|any|zero|without) complaints?\b/g,
+    /\biade (?:sure|politika|kosul|sart|prosedur|surec)(?:\w*[^m\s])?(?= |$)/g,
+    /\biade hakk\w* (?:var mi|kac)\b/g,
+    /\biade (?:var mi|oluyor mu|ucretsiz mi|edil\w+ m[iu]|kac gun)\b/g,
+    /\biade (?:kabul )?(?:ediyor|yapiyor|aliyor) mu\w*/g,
+    /\biade kargo\w* (?:ucret\w* )?(?:kime|kim|ucretsiz)\b/g,
+    /\b(?:olmazsa|uymazsa|begenmezsem|begenmezsek) (?:\w+ )?iade\b/g,
+    /\b(?:sikayetim|sikayetimiz|sikayet) (?:yok|olmadi)\b/g,
+    /\bhava (?:\w+ )?berbat\b|\bberbat (?:bir )?hava\b/g,
+  ];
+
+  const REFUND_PATTERNS = [
+    /\brefund(?!able)\w*/,
+    /\bmoney back\b|\b(?:give|get) (?:me |us )?(?:back )?(?:my|our) money\b/,
+    /\bcharge ?back\b/,
+    /\b(?:want|need|like|have|going) to (?:return|send back) (?:this|it|these|them|my|the (?:item|order|product|package))\b/,
+    /\biade(?!li\b)\w*/,
+    /\b(?:para|ucret)\w* geri\b(?! (?:gonderdim|yatirdim))/,
+    /\bparami al(?:mak|abilir|ayim)\b/,
+    /\bgeri odeme (?:istiyor|talep|yap|al)\w*/,
+  ];
+
+  const COMPLAINT_PATTERNS = [
+    // English
+    /\bcomplain\w*/,
+    /\b(?:unacceptable|ridiculous|disgraceful|disappointing|dissatisfied|fed up|ripped off|rip off|scam|scammed|scammers?)\b/,
+    /\b(?:im|i am|we are|were(?! you)|i feel|i was|getting|got) (?:(?!not\b|never\b)\w+ ){0,3}(?:angry|upset|furious|frustrated|disappointed|unhappy|annoyed)\b/,
+    /\bnot (?:\w+ )?(?:happy|satisfied|pleased) with\b|\bnot (?:\w+ )?impressed\b/,
+    /\b(?:emailed|messaged|called|written|texted|asked)(?: \w+){0,2} (?:twice|(?:three|four|five|several|many|\d) times)\b/,
+    /\b(?:order|package|parcel|box) (?:is|was|has) (?:\w+ )?missing\b/,
+    /\byou (?:\w+ )?promised\b/,
+    /\b(?:terrible|horrible|awful|worst|poor) (?:customer )?(?:service|experience|quality|support)\b/,
+    /\bwaste of (?:my )?(?:money|time)\b/,
+    /\bexpected (?:better|more from)\b|\blet(?:ting)? (?:me|us) down\b/,
+    /\bnot (?:what (?:i|we) (?:ordered|expected|paid for)|as described)\b/,
+    /\b(?:arrived|came|delivered|received|sent)(?: \w+){0,4} (?:broken|damaged|defective|faulty)\b/,
+    /\b(?:sent|got|received|delivered|gave)(?: \w+){0,3} wrong\b(?! number)/,
+    /\bstill (?:havent|have not|hasnt|has not|didnt|did not) (?:received|arrived|got|gotten|heard|come|replied|answered)\b/,
+    /\bstill no (?:reply|response|answer|news)\b|\bnothing (?:has )?arrived\b/,
+    /\b(?:it|this) (?:has )?stopped working\b/,
+    /\brude\b/,
+    /\bstill waiting (?:for|on) (?:my|our|an?|the|your) (?:order|package|parcel|delivery|reply|response|answer|item|money)\b/,
+    /\bnever (?:arrived|came|showed up|received|replied|responded|answered)\b/,
+    /\b(?:no one|nobody) (?:\w+ )?(?:answer|repl|respond|help)\w*/,
+    /\bignor\w* (?:me|us|my)\b/,
+    /\b(?:second|third|fourth|fifth|2nd|3rd|\dth) time (?:im|ive|i am|i have|i|were|weve|we) (?:\w+ )?(?:ask|writ|wrote|messag|contact|call|email|tell|told|explain|report)\w*/,
+    /\b(?:charged (?:me )?twice|overcharged|double charged)\b/,
+    /\bnever (?:order|buy|shop|com)\w* (?:from |with )?(?:you|here|again)\b/,
+    /\b(?:wont|will not) (?:be )?(?:order|buy|shop|com)\w* (?:\w+ ){0,3}again\b/,
+    /\b(?:speak|talk) (?:to|with) (?:a|the|your) (?:manager|supervisor)\b/,
+    /\b(?:bad|negative|1 star|one star) review\b/,
+    // Turkish
+    /\bsikayet\w*/,
+    /\b(?:rezalet|rezil\w*|berbat|kepazelik|skandal|magdur\w*|biktim|biktik|yeter artik|yaziklar olsun|cok ayip|ayip (?:ettiniz|ediyorsunuz))\b/,
+    /\b(?:dolandir|kandirildi|sahtekar|kaziklan)\w*/,
+    /\bhayal kirikli\w*/,
+    /\bmemnun (?:degil|kalmad|olmad)\w*/,
+    /\b(?:cok|gercekten|biraz) uzuldum\b|\b(?:sinirlendim|sinirliyim|kizginim|ofkeliyim|cildiracagim)\b/,
+    /\bhala (?:\w+ ){0,4}(?:gelmedi|ulasmadi|almadim|alamadim|donmediniz|donulmedi|yapilmadi|cozulmedi|gonderilmedi|gondermediniz|bekliyor(?:um|uz))\b(?! mi\b)/,
+    /\bhala (?:\w+ ){0,2}(?:ses|cevap|yanit|donus|haber) yok\b/,
+    /\b(?:kargo|siparis|paket)\w* (?:\w+ )?hala (?:gelmedi|ulasmadi)\b/,
+    /\b(?:urun|siparis|paket)\w* (?:\w+ )?(?:bozuk|kirik|hasarli|defolu|eksik)\b/,
+    /\balakasi yok\b|\bboyle (?:bir )?(?:hizmet|sey) olmaz\b/,
+    /\b(?:cozulmedi|kalitesiz)\b|\bsoz vermisti\w*/,
+    /\bkac (?:gundur|haftadir|aydir)\b/,
+    /\bkotu (?:bir )?(?:deneyim|hizmet|kalite)\w*/,
+    /\b(?:cevap|yanit|donus|haber) (?:alamiyor|alamadi|vermiyor|vermedi|yapmiyor|yapmadi|veren yok)\w*/,
+    /\bkimse (?:\w+ )?(?:ilgilenm|bakmi|acmi|donm)\w*/,
+    /\b(?:kirik|bozuk|hasarli|defolu|kusurlu|ayipli|yanlis|eksik) (?:\w+ ){0,2}(?:geldi|gelmis|cikti|gonderdiniz|gondermissiniz|gonderilmis|yollamissiniz)\b/,
+    /\b(?:kac|kacinci|ikinci|ucuncu|dorduncu|besinci|\d+) (?:kez|kere|defa|kezdir|keredir|defadir) (?:\w+ ){0,2}(?:yaziyor|yazdi|ariyor|aradi|soyluyor|soyledi|soruyor|sordu|anlatiyor|mesaj at)\w*/,
+    /\bbir daha (?:\w+ ){0,3}(?:almam|almayacagi\w|vermem|vermeyecegi\w|gelmem|gelmeyecegi\w|yapmam|yapmayacagi\w|calismam)\b/,
+    /\b(?:iki|2) (?:kez|kere|defa) (?:\w+ )?(?:cekildi|cekilmis|cekmissiniz|tahsil)\b/,
+    /\bbekledigim gibi (?:degil|cikmadi|gelmedi)\b|\baciklamadaki gibi degil\b/,
+    /\btuketici (?:mahkeme|hakem|haklari)\w*/,
+    /\b(?:mudur|yetkili)\w* (?:ile )?gorus(?:mek|ebilir)\b/,
+  ];
+
+  const ANGRY_EMOJI_REGEX = /[😠😡🤬]/u;
+
   function normalizeText(value) {
     return String(value || "")
       .toLocaleLowerCase("tr-TR")
@@ -164,6 +253,27 @@
     return matched;
   }
 
+  function foldText(value) {
+    return normalizeText(value)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f'’‘`]/g, "")
+      .replace(/ı/g, "i")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  function findUpsetTriggers(text) {
+    let folded = foldText(text);
+    for (const pat of ORDINARY_PHRASES) folded = folded.replace(pat, " ");
+    folded = folded.replace(/ +/g, " ");
+    const matched = [];
+    if (REFUND_PATTERNS.some((pat) => pat.test(folded))) matched.push("refund");
+    if (ANGRY_EMOJI_REGEX.test(String(text || "")) || COMPLAINT_PATTERNS.some((pat) => pat.test(folded))) {
+      matched.push("complaint");
+    }
+    return matched;
+  }
+
   function evaluateIncomingGate(chat, config) {
     const cfg = config || {};
     const skipGroups = cfg.skipGroups !== false;
@@ -213,6 +323,11 @@
           reason: "sensitive_escalation",
           matchedTriggers: Array.from(new Set(triggers)),
         };
+      }
+
+      const upset = findUpsetTriggers(combinedText);
+      if (upset.length > 0) {
+        return { allowDraft: false, action: "escalate", reason: "needs_person", matchedTriggers: upset };
       }
     }
 
@@ -349,6 +464,7 @@
     isValidTckn,
     isValidIbanToken,
     findSensitiveTriggers,
+    findUpsetTriggers,
     evaluateIncomingGate,
     sanitizeDraftReply,
     constantTimeEquals,
